@@ -3,22 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Deprem Güvenliği ve AI Rehber Simülasyonu</title>
+  <title>3D Deprem Güvenliği, Tahliye ve AI Koç Simülasyonu</title>
   <style>
     :root {
-      --bg-panel: rgba(255, 255, 255, 0.92);
-      --bg-panel-solid: #ffffff;
-      --border: rgba(15, 23, 42, 0.12);
+      --bg-panel: rgba(255, 255, 255, 0.93);
+      --border: rgba(15, 23, 42, 0.13);
       --text-main: #0f172a;
       --text-muted: #475569;
       --primary: #2563eb;
-      --primary-hover: #1d4ed8;
       --safe: #16a34a;
-      --safe-hover: #15803d;
       --warn: #d97706;
       --danger: #dc2626;
-      --danger-hover: #b91c1c;
-      --shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.15);
       --radius: 14px;
     }
 
@@ -33,7 +29,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #dceeff;
+      background: #cfe8ff;
       color: var(--text-main);
       user-select: none;
     }
@@ -45,18 +41,20 @@
       height: 100%;
     }
 
-    /* Sol Üst HUD */
+    /* Sol Üst Ana Kontrol Paneli (HUD) */
     #hud {
       position: fixed;
-      top: 14px;
-      left: 14px;
-      width: 300px;
+      top: 12px;
+      left: 12px;
+      width: 312px;
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
       background: var(--bg-panel);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 14px;
+      padding: 12px;
       z-index: 20;
     }
 
@@ -64,20 +62,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 8px;
     }
 
     .hud-title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       letter-spacing: -0.2px;
-      color: var(--text-main);
     }
 
     .hud-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-muted);
-      margin-top: 2px;
+    }
+
+    .hud-tools {
+      display: flex;
+      gap: 4px;
     }
 
     .icon-btn {
@@ -85,32 +87,31 @@
       background: #f8fafc;
       color: var(--text-main);
       border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 12px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
       transition: background 0.15s;
     }
 
-    .icon-btn:hover {
-      background: #e2e8f0;
-    }
+    .icon-btn:hover { background: #e2e8f0; }
 
     .status-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 7px;
+      margin-bottom: 8px;
     }
 
     .stat-box {
       background: #f8fafc;
       border: 1px solid rgba(15, 23, 42, 0.08);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 7px 9px;
     }
 
     .stat-label {
-      font-size: 10px;
+      font-size: 9.5px;
       text-transform: uppercase;
       letter-spacing: 0.4px;
       color: var(--text-muted);
@@ -118,59 +119,80 @@
     }
 
     .stat-value {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       margin-top: 2px;
       color: var(--safe);
     }
 
     .stat-value.small {
-      font-size: 12px;
+      font-size: 11.5px;
       line-height: 1.25;
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
-    .score-bar-wrap {
+    .bar-wrap {
       width: 100%;
-      height: 6px;
+      height: 5px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 5px;
+      margin-top: 4px;
     }
 
-    .score-bar {
+    .bar-fill {
       height: 100%;
-      width: 100%;
+      width: 0%;
       background: var(--safe);
-      transition: width 0.3s ease, background 0.3s ease;
+      transition: width 0.28s ease, background 0.28s ease;
     }
 
-    .scenario-pill {
+    /* Şiddet & Artçı Seçimi */
+    .config-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: center;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 9px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+    }
+
+    .config-row select {
+      border: 1px solid #93c5fd;
+      border-radius: 7px;
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e3a8a;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .aftershock-toggle {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 600;
-      background: #eff6ff;
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
-      border-radius: 8px;
-      padding: 6px 9px;
-      margin-bottom: 10px;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #1e3a8a;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .btn-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 7px;
+      gap: 6px;
     }
 
     .btn {
       border: none;
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 12px;
+      border-radius: 9px;
+      padding: 8px 8px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.1s, filter 0.15s, opacity 0.15s;
@@ -184,66 +206,131 @@
       transform: translateY(-1px);
     }
 
-    .btn:active:not(:disabled) {
-      transform: translateY(0);
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-full {
-      grid-column: 1 / -1;
-    }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-full { grid-column: 1 / -1; }
 
     .btn-start {
       background: linear-gradient(135deg, #ef4444, #dc2626);
-      font-size: 13px;
-      padding: 10px;
+      font-size: 12.5px;
+      padding: 9px;
       box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
     }
-
-    .btn-safe {
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-    }
-
-    .btn-window {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-    }
-
-    .btn-elevator {
-      background: linear-gradient(135deg, #f97316, #ea580c);
-    }
-
-    .btn-exit {
-      background: linear-gradient(135deg, #0ea5e9, #0284c7);
-    }
-
-    .btn-reset {
-      background: #475569;
-    }
+    .btn-safe { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .btn-window { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .btn-elevator { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .btn-stairs { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+    .btn-assembly { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-reset { background: #475569; }
+    .btn-cam { background: #334155; }
 
     .controls-hint {
-      margin-top: 9px;
-      font-size: 10.5px;
+      margin-top: 8px;
+      font-size: 10px;
       color: var(--text-muted);
       text-align: center;
       line-height: 1.35;
     }
 
-    /* Üst Orta Uyarı Şeridi */
+    /* Üst Sağ Aşamalı Tahliye Rehberi */
+    #evac-guide {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      width: 345px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 10px 12px;
+      z-index: 20;
+    }
+
+    .guide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    .guide-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .zone-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      color: var(--text-muted);
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .step-item.active {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+
+    .step-item.done {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .step-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      background: #cbd5e1;
+      color: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .step-item.active .step-num { background: #2563eb; color: #fff; }
+    .step-item.done .step-num { background: #16a34a; color: #fff; }
+
+    /* Üst Orta Canlı Uyarı Şeridi + Etkileşim İpucu */
     #alert-banner {
       position: fixed;
-      top: 14px;
+      top: 12px;
       left: 50%;
-      transform: translateX(-50%) translateY(-120px);
-      max-width: 470px;
-      width: calc(100% - 660px);
-      min-width: 280px;
-      padding: 11px 16px;
+      transform: translateX(-50%) translateY(-130px);
+      max-width: 440px;
+      min-width: 260px;
+      padding: 10px 15px;
       border-radius: 12px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       text-align: center;
       color: #ffffff;
@@ -254,23 +341,50 @@
       pointer-events: none;
     }
 
-    #alert-banner.visible {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
-
+    #alert-banner.visible { transform: translateX(-50%) translateY(0); opacity: 1; }
     #alert-banner.info { background: rgba(37, 99, 235, 0.95); }
     #alert-banner.safe { background: rgba(22, 163, 74, 0.95); }
     #alert-banner.warn { background: rgba(217, 119, 6, 0.96); }
     #alert-banner.danger { background: rgba(220, 38, 38, 0.96); }
 
-    /* Sağ Alt AI Rehber Paneli */
+    #interact-toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 25;
+      box-shadow: var(--shadow);
+    }
+
+    #interact-toast.visible { display: flex; }
+
+    #interact-toast button {
+      border: none;
+      background: #38bdf8;
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Sağ Alt AI Koç Paneli */
     #ai-panel {
       position: fixed;
-      right: 14px;
-      bottom: 14px;
+      right: 12px;
+      bottom: 12px;
       width: 345px;
-      max-height: calc(100vh - 28px);
+      max-height: calc(100vh - 206px);
       display: flex;
       flex-direction: column;
       background: var(--bg-panel);
@@ -286,37 +400,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 11px 13px;
+      padding: 9px 12px;
       background: linear-gradient(135deg, #0f172a, #1e3a8a);
       color: #ffffff;
     }
 
-    .ai-header-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .ai-header-left { display: flex; align-items: center; gap: 7px; }
     .ai-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #4ade80;
-      box-shadow: 0 0 8px #4ade80;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #4ade80; box-shadow: 0 0 8px #4ade80;
     }
-
-    .ai-title {
-      font-size: 13px;
-      font-weight: 800;
-    }
-
+    .ai-title { font-size: 12.5px; font-weight: 800; }
     .ai-mode-badge {
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      color: #e2e8f0;
-      font-weight: 600;
+      font-size: 9.5px; padding: 2px 6px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16); color: #e2e8f0; font-weight: 600;
     }
 
     .ai-settings-btn {
@@ -325,65 +422,32 @@
       color: #ffffff;
       border-radius: 7px;
       padding: 3px 7px;
-      font-size: 11px;
+      font-size: 10.5px;
       cursor: pointer;
-    }
-
-    .ai-settings-btn:hover {
-      background: rgba(255, 255, 255, 0.24);
     }
 
     #ai-settings-drawer {
       display: none;
-      padding: 10px 12px;
+      padding: 9px 11px;
       background: #f1f5f9;
       border-bottom: 1px solid var(--border);
       font-size: 11px;
     }
-
-    #ai-settings-drawer.open {
-      display: block;
-    }
-
-    #ai-settings-drawer label {
-      display: block;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 4px;
-    }
-
-    #ai-settings-drawer input,
-    #ai-settings-drawer select {
-      width: 100%;
-      padding: 6px 8px;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      font-size: 11px;
-      margin-bottom: 6px;
-      background: #ffffff;
-    }
-
-    .ai-settings-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .ai-settings-note {
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-top: 5px;
-      line-height: 1.3;
+    #ai-settings-drawer.open { display: block; }
+    #ai-settings-drawer label { display: block; font-weight: 700; margin-bottom: 3px; }
+    #ai-settings-drawer input, #ai-settings-drawer select {
+      width: 100%; padding: 5px 7px; border: 1px solid #cbd5e1;
+      border-radius: 7px; font-size: 11px; margin-bottom: 5px; background: #fff;
     }
 
     .ai-body {
-      padding: 12px 13px;
+      padding: 10px 12px;
       overflow-y: auto;
-      font-size: 12px;
-      line-height: 1.48;
+      font-size: 11.5px;
+      line-height: 1.45;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
 
     .risk-card {
@@ -391,15 +455,14 @@
       border: 1px solid rgba(15, 23, 42, 0.08);
       border-left: 4px solid var(--primary);
       border-radius: 9px;
-      padding: 9px 10px;
+      padding: 8px 10px;
     }
-
     .risk-card.low { border-left-color: var(--safe); background: #f0fdf4; }
     .risk-card.medium { border-left-color: var(--warn); background: #fffbeb; }
     .risk-card.high { border-left-color: var(--danger); background: #fef2f2; }
 
     .risk-card-title {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.3px;
@@ -411,79 +474,95 @@
     .ai-metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 5px;
     }
 
     .metric-chip {
       background: #f8fafc;
       border: 1px solid rgba(15, 23, 42, 0.08);
       border-radius: 8px;
-      padding: 6px;
+      padding: 5px;
       text-align: center;
     }
+    .metric-chip span { display: block; font-size: 9.5px; color: var(--text-muted); }
+    .metric-chip strong { font-size: 12.5px; color: var(--text-main); }
 
-    .metric-chip span {
-      display: block;
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-
-    .metric-chip strong {
-      font-size: 13px;
-      color: var(--text-main);
-    }
-
-    .ai-next-scenario {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 11.5px;
-      color: #1e3a8a;
-    }
-
-    .ai-log {
-      max-height: 118px;
-      overflow-y: auto;
-      border-top: 1px solid rgba(15, 23, 42, 0.08);
-      padding-top: 7px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .ai-log-item {
+    /* Oturum Sonu AI Özet Kartı */
+    #summary-card {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 10px;
       font-size: 11px;
-      color: var(--text-muted);
-      padding-left: 8px;
-      border-left: 2px solid #cbd5e1;
     }
+    #summary-card.visible { display: block; }
+    .sum-title { font-weight: 800; font-size: 11.5px; margin-bottom: 5px; color: #0f172a; }
+    .sum-line { margin-bottom: 4px; line-height: 1.38; }
+    .sum-line b { color: #1e293b; }
 
-    .ai-log-item.err { border-left-color: var(--danger); color: #991b1b; }
-    .ai-log-item.ok { border-left-color: var(--safe); color: #166534; }
-
-    .ai-actions-row {
-      display: flex;
-      gap: 6px;
-    }
-
+    .ai-actions-row { display: flex; gap: 5px; flex-wrap: wrap; }
     .ai-mini-btn {
       flex: 1;
       border: 1px solid #cbd5e1;
       background: #ffffff;
       color: var(--text-main);
       border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 11px;
+      padding: 5px 7px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
+    .ai-mini-btn:hover { background: #f1f5f9; }
 
-    .ai-mini-btn:hover {
-      background: #f1f5f9;
+    .ai-log {
+      max-height: 92px;
+      overflow-y: auto;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      padding-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
+    .ai-log-item {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      padding-left: 7px;
+      border-left: 2px solid #cbd5e1;
+    }
+    .ai-log-item.err { border-left-color: var(--danger); color: #991b1b; }
+    .ai-log-item.ok { border-left-color: var(--safe); color: #166534; }
 
-    /* Yükleme / Çevrimdışı Fallback Ekranı */
+    /* Sol Alt Dokunmatik / Tıklanabilir Yön Pedi */
+    #touch-pad {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      display: none;
+      grid-template-columns: repeat(3, 40px);
+      grid-template-rows: repeat(2, 40px);
+      gap: 5px;
+      background: var(--bg-panel);
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      z-index: 22;
+    }
+    #touch-pad.open { display: grid; }
+    .dpad-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #0f172a;
+    }
+    .dpad-btn:active { background: #bfdbfe; }
+
+    /* Fallback / Yükleme Ekranı */
     #loader-overlay {
       position: fixed;
       inset: 0;
@@ -495,73 +574,63 @@
       padding: 20px;
       text-align: center;
     }
-
     .loader-box {
-      max-width: 460px;
+      max-width: 480px;
       background: #ffffff;
       padding: 24px;
       border-radius: 16px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
     }
+    .loader-box h2 { font-size: 18px; margin-bottom: 8px; }
+    .loader-box p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .loader-box ul { text-align: left; font-size: 12px; color: #334155; margin: 10px 0 0 18px; line-height: 1.55; }
 
-    .loader-box h2 {
-      font-size: 18px;
-      margin-bottom: 8px;
-    }
-
-    .loader-box p {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    @media (max-width: 820px) {
-      #hud {
-        width: 245px;
-        padding: 10px;
-      }
-      #ai-panel {
-        width: 280px;
-      }
-      #alert-banner {
-        width: 90%;
-        top: auto;
-        bottom: 14px;
-      }
+    @media (max-width: 900px) {
+      #hud { width: 252px; padding: 9px; }
+      #evac-guide, #ai-panel { width: 270px; }
     }
   </style>
 </head>
 <body>
   <div id="canvas-container"></div>
 
+  <!-- WebGL / CDN Hata Dayanıklılığı Ekranı -->
   <div id="loader-overlay">
     <div class="loader-box">
-      <h2 id="loader-title">3D Deprem Simülasyonu Yükleniyor...</h2>
-      <p id="loader-desc">Three.js WebGL motoru hazırlanıyor. Düşük donanımlı sistemler için optimize edildi.</p>
+      <h2 id="loader-title">3D Deprem Simülasyonu Hazırlanıyor...</h2>
+      <p id="loader-desc">Three.js WebGL sahnesi ve yerel AI Koç yükleniyor. Düşük/orta donanım için optimize edilmiştir.</p>
+      <div id="loader-extra"></div>
     </div>
   </div>
 
-  <!-- Üst Orta Canlı Uyarı Şeridi -->
+  <!-- Üst Orta Uyarı Şeridi -->
   <div id="alert-banner" class="info">Simülasyon hazır.</div>
 
-  <!-- Sol Üst Türkçe HUD -->
+  <!-- Bağlamsal Etkileşim Çubuğu (E Tuşu / Tıklama) -->
+  <div id="interact-toast">
+    <span id="interact-text">Etkileşim mevcut</span>
+    <button id="btn-interact-now">Uygula [E]</button>
+  </div>
+
+  <!-- Sol Üst Kontrol Paneli (HUD) -->
   <aside id="hud">
     <div class="hud-header">
       <div>
-        <div class="hud-title">3D Deprem Simülasyonu</div>
-        <div class="hud-sub">Afetlere Hazırlık ve Dayanıklılık</div>
+        <div class="hud-title">3D Deprem & Tahliye Simülasyonu</div>
+        <div class="hud-sub" id="fps-sub">Afetlere Hazırlık • AI Koç</div>
       </div>
-      <button id="btn-sound" class="icon-btn" title="Sesi Aç/Kapat">🔊 Ses</button>
+      <div class="hud-tools">
+        <button id="btn-dpad" class="icon-btn" title="Dokunmatik Yön Tuşları">🎮</button>
+        <button id="btn-sound" class="icon-btn" title="Sesi Aç/Kapat (M)">🔊</button>
+      </div>
     </div>
 
     <div class="status-grid">
       <div class="stat-box">
-        <div class="stat-label">Güvenlik Skoru</div>
-        <div id="score-val" class="stat-value">100</div>
-        <div class="score-bar-wrap">
-          <div id="score-bar" class="score-bar"></div>
-        </div>
+        <div class="stat-label">Risk Puanı (0=En İyi)</div>
+        <div id="risk-val" class="stat-value">0 / 100</div>
+        <div class="bar-wrap"><div id="risk-bar" class="bar-fill"></div></div>
       </div>
       <div class="stat-box">
         <div class="stat-label">Sarsıntı Durumu</div>
@@ -569,9 +638,16 @@
       </div>
     </div>
 
-    <div class="scenario-pill">
-      <span id="scenario-name">Tur #1 • Standart Deprem</span>
-      <span id="timer-badge">00.0s</span>
+    <!-- Senaryo ve Şiddet Seçimi -->
+    <div class="config-row">
+      <select id="severity-select" title="Deprem Şiddeti Seçimi">
+        <option value="light">Hafif Deprem (4.8 Mw)</option>
+        <option value="moderate" selected>Orta Deprem (6.3 Mw)</option>
+        <option value="destructive">Yıkıcı Deprem (7.4 Mw)</option>
+      </select>
+      <label class="aftershock-toggle" title="Ana sarsıntı sonrası artçı dalga">
+        <input type="checkbox" id="chk-aftershock" checked /> Artçı Dalga
+      </label>
     </div>
 
     <div class="btn-grid">
@@ -579,53 +655,75 @@
       <button id="btnDropCover" class="btn btn-safe">🛡️ Çök-Kapan-Tutun</button>
       <button id="btnWindow" class="btn btn-window">🪟 Cama/Balkona Git</button>
       <button id="btnElevator" class="btn btn-elevator">🛗 Asansöre Bin</button>
-      <button id="btnExit" class="btn btn-exit">🚪 Güvenli Çıkış</button>
-      <button id="btnReset" class="btn btn-reset btn-full">↻ Senaryoyu Sıfırla</button>
+      <button id="btnStairs" class="btn btn-stairs">🚪 Merdiven Dairesi</button>
+      <button id="btnAssembly" class="btn btn-assembly btn-full">🌳 Dışarı / Toplanma Alanı</button>
+      <button id="btnReset" class="btn btn-reset">↻ Sıfırla (R)</button>
+      <button id="btnCamReset" class="btn btn-cam">🎥 Kamera (C)</button>
     </div>
 
     <div class="controls-hint">
-      <b>WASD / Oklar:</b> Serbest yürü • <b>Fare Sürükle:</b> Kamera döndür • <b>Tekerlek:</b> Yakınlaştır
+      <b>WASD / Oklar:</b> Yürü • <b>E:</b> Etkileşim • <b>R:</b> Sıfırla • <b>C:</b> Kamera • <b>Fare:</b> Döndür/Yakınlaştır
     </div>
   </aside>
 
-  <!-- Sağ Alt AI Rehber Paneli -->
+  <!-- Sol Alt Dokunmatik / Tıklanabilir Yön Pedi -->
+  <div id="touch-pad" aria-label="Dokunmatik Yön Kontrolü">
+    <div></div>
+    <button class="dpad-btn" data-dir="up">▲</button>
+    <div></div>
+    <button class="dpad-btn" data-dir="left">◀</button>
+    <button class="dpad-btn" data-dir="down">▼</button>
+    <button class="dpad-btn" data-dir="right">▶</button>
+  </div>
+
+  <!-- Üst Sağ Adım Adım Tahliye Rehberi -->
+  <section id="evac-guide">
+    <div class="guide-header">
+      <span class="guide-title">📋 Adım Adım Tahliye Rehberi</span>
+      <span id="zone-pill" class="zone-pill">İç Mekân: Salon</span>
+    </div>
+    <ol class="step-list">
+      <li id="step-1" class="step-item active"><span class="step-num">1</span>Sarsıntı anında sağlam masa altında Çök-Kapan-Tutun</li>
+      <li id="step-2" class="step-item"><span class="step-num">2</span>Sarsıntı durunca asansör kullanmadan çıkış hattına yönel</li>
+      <li id="step-3" class="step-item"><span class="step-num">3</span>Yangın kapılı Merdiven Dairesi kontrol noktasından in</li>
+      <li id="step-4" class="step-item"><span class="step-num">4</span>Dışarıdaki yeşil Toplanma Alanına güvenle ulaş</li>
+    </ol>
+  </section>
+
+  <!-- Sağ Alt AI Koç Paneli -->
   <aside id="ai-panel">
     <div class="ai-header">
       <div class="ai-header-left">
-        <span class="ai-dot" id="ai-status-dot"></span>
-        <span class="ai-title">AI Rehber</span>
+        <span class="ai-dot"></span>
+        <span class="ai-title">AI Koç & Risk Analizi</span>
         <span class="ai-mode-badge" id="ai-mode-badge">Yerel AI</span>
       </div>
-      <button id="btn-ai-settings" class="ai-settings-btn" title="İsteğe bağlı API Ayarı">⚙ Ayar</button>
+      <button id="btn-ai-settings" class="ai-settings-btn">⚙ Ayar</button>
     </div>
 
-    <!-- İsteğe Bağlı Gizli API Ayar Alanı -->
     <div id="ai-settings-drawer">
-      <label for="ai-provider">Yapay Zekâ Sağlayıcısı (İsteğe Bağlı)</label>
+      <label for="ai-provider">Yapay Zekâ Motoru (İsteğe Bağlı)</label>
       <select id="ai-provider">
-        <option value="local">Sadece Yerel Motor (İnternetsiz Çalışır)</option>
+        <option value="local">Yerel AI Koç (İnternetsiz Tam Çalışır)</option>
         <option value="gemini">Google Gemini API (Çevrimiçi Destekli)</option>
         <option value="openai">OpenAI Uyumlu API (Çevrimiçi Destekli)</option>
       </select>
-      <label for="ai-api-key">API Anahtarı (Tarayıcıda yerel saklanır)</label>
-      <input id="ai-api-key" type="password" placeholder="Boş bırakılırsa yerel AI motoru kullanılır" />
-      <div class="ai-settings-row">
+      <label for="ai-api-key">API Anahtarı (Sadece tarayıcıda saklanır)</label>
+      <input id="ai-api-key" type="password" placeholder="Boşsa yerel AI Koç otomatik devrededir" />
+      <div class="ai-actions-row">
         <button id="btn-save-ai" class="ai-mini-btn">Kaydet</button>
-        <button id="btn-clear-history" class="ai-mini-btn">Geçmişi Temizle</button>
-      </div>
-      <div class="ai-settings-note">
-        İnternet kesilse veya anahtar girilmese bile yerel kural tabanlı risk ve uyarlama motoru kesintisiz çalışır.
+        <button id="btn-clear-history" class="ai-mini-btn">Geçmişi Sıfırla</button>
       </div>
     </div>
 
     <div class="ai-body">
-      <div id="ai-risk-card" class="risk-card">
+      <div id="ai-risk-card" class="risk-card low">
         <div class="risk-card-title">
-          <span id="ai-risk-label">HAZIRLIK ANALİZİ</span>
+          <span id="ai-risk-label">HAZIRLIK DURUMU</span>
           <span id="ai-risk-level">Düşük Risk</span>
         </div>
         <div id="ai-message">
-          Merhaba! Deprem anında doğru refleksi ölçmek için <b>"Depremi Başlat"</b> butonuna basın. Amaç: Sarsıntı sırasında sağlam masanın altında <b>Çök-Kapan-Tutun</b> yapmak, sarsıntı bitince merdivenle <b>Güvenli Çıkış</b>a ulaşmaktır.
+          Şiddet modunu seçip <b>"Depremi Başlat"</b> butonuna basın. Sarsıntı sırasında masa altında <b>Çök-Kapan-Tutun</b> yapın; durduktan sonra merdiven dairesinden dışarıdaki <b>Toplanma Alanına</b> ilerleyin.
         </div>
       </div>
 
@@ -635,34 +733,72 @@
           <strong id="metric-reaction">—</strong>
         </div>
         <div class="metric-chip">
-          <span>Hata Sayısı</span>
-          <strong id="metric-errors">0</strong>
+          <span>Tahliye Süresi</span>
+          <strong id="metric-evac">—</strong>
         </div>
         <div class="metric-chip">
-          <span>Deneme</span>
-          <strong id="metric-attempts">1</strong>
+          <span>Başarı / Tur</span>
+          <strong id="metric-status">Hazır (#1)</strong>
         </div>
       </div>
 
-      <div id="ai-next-box" class="ai-next-scenario">
-        <b>Uyarlamalı Senaryo:</b> İlk tatbikat standart büyüklükte (6.2 Mw) başlar. AI Rehber hatalarınıza göre sonraki denemeyi otomatik zorlaştırır.
+      <!-- Senaryo Sonu Özet Kartı -->
+      <div id="summary-card">
+        <div class="sum-title">📊 Oturum Sonu AI Değerlendirme Özeti</div>
+        <div class="sum-line" id="sum-critical"></div>
+        <div class="sum-line" id="sum-strength"></div>
+        <div class="sum-line" id="sum-next"></div>
       </div>
 
       <div class="ai-actions-row">
-        <button id="btn-ai-analyze" class="ai-mini-btn">✨ Risk Analizini Güncelle</button>
+        <button id="btn-copy-txt" class="ai-mini-btn" title="Test raporunu düz metin olarak kopyala">📋 Metin Raporu</button>
+        <button id="btn-copy-json" class="ai-mini-btn" title="Test raporunu JSON olarak kopyala">📋 JSON Raporu</button>
+        <button id="btn-show-summary" class="ai-mini-btn" title="Güncel özeti yenile">✨ AI Özet</button>
       </div>
 
       <div id="ai-log" class="ai-log">
-        <div class="ai-log-item">Sistem hazır. Sahne gündüz aydınlatmasıyla yüklendi.</div>
+        <div class="ai-log-item">Sahne gündüz teması, merdiven dairesi ve dış çevreyle yüklendi.</div>
       </div>
     </div>
   </aside>
 
   <script>
     /* ============================================================
-       THREE.JS YÜKLEYİCİ (CDN + YEDEK CDN + YEREL FALLBACK)
+       WEBGL KONTROLÜ & THREE.JS YÜKLEYİCİ (HATA DAYANIKLI)
        ============================================================ */
-    (function loadThreeJS() {
+    function showFallbackError(title, desc, bullets) {
+      document.getElementById("loader-overlay").style.display = "flex";
+      document.getElementById("loader-title").textContent = title;
+      document.getElementById("loader-desc").innerHTML = desc;
+      if (bullets && bullets.length) {
+        document.getElementById("loader-extra").innerHTML =
+          "<ul>" + bullets.map((b) => "<li>" + b + "</li>").join("") + "</ul>";
+      }
+    }
+
+    function hasWebGLSupport() {
+      try {
+        const c = document.createElement("canvas");
+        return !!(window.WebGLRenderingContext && (c.getContext("webgl") || c.getContext("experimental-webgl")));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    (function bootLoader() {
+      if (!hasWebGLSupport()) {
+        showFallbackError(
+          "WebGL Desteklenmiyor veya Devre Dışı",
+          "Tarayıcınızda 3D donanım hızlandırma (WebGL) kapalı görünüyor. Simülasyon kilitlenmeden durduruldu.",
+          [
+            "Chrome / Opera ayarlarından <b>Donanım Hızlandırma</b> seçeneğini etkinleştirin.",
+            "Ekran kartı sürücünüzü veya tarayıcınızı güncelleyin.",
+            "Alternatif olarak başka bir güncel tarayıcıda <code>index.html</code> dosyasını açın."
+          ]
+        );
+        return;
+      }
+
       const sources = [
         "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
         "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
@@ -672,35 +808,42 @@
 
       function tryNext() {
         if (window.THREE) {
-          startSimulation();
+          try {
+            startSimulation();
+          } catch (err) {
+            showFallbackError(
+              "3D Sahne Başlatma Hatası",
+              "Beklenmeyen bir WebGL hatası oluştu: <code>" + String(err.message || err) + "</code>",
+              ["Sayfayı yenileyin (F5) veya tarayıcıda donanım hızlandırmayı kontrol edin."]
+            );
+          }
           return;
         }
         if (idx >= sources.length) {
-          document.getElementById("loader-title").textContent = "Three.js Yüklenemedi";
-          document.getElementById("loader-desc").innerHTML =
-            "İnternet bağlantısı bulunamadı ve aynı klasörde <b>three.min.js</b> yok.<br>" +
-            "Tam çevrimdışı açmak için <code>three.min.js</code> (r128) dosyasını bu <code>index.html</code> ile aynı klasöre koyup sayfayı yenileyin.";
+          showFallbackError(
+            "Three.js Kütüphanesi Yüklenemedi (Çevrimdışı)",
+            "İnternet bağlantısı yok ve aynı klasörde yerel <code>three.min.js</code> bulunamadı.",
+            [
+              "İnternete bağlanıp sayfayı yenileyin (CDN otomatik yüklenir).",
+              "Tam çevrimdışı sunum için <code>three.min.js</code> (r128) dosyasını bu <code>index.html</code> ile aynı klasöre koyun."
+            ]
+          );
           return;
         }
         const s = document.createElement("script");
         s.src = sources[idx++];
-        s.onload = () => {
-          if (window.THREE) startSimulation();
-          else tryNext();
-        };
+        s.onload = () => tryNext();
         s.onerror = tryNext;
         document.head.appendChild(s);
       }
-
       tryNext();
     })();
 
     function startSimulation() {
-      const overlay = document.getElementById("loader-overlay");
-      if (overlay) overlay.style.display = "none";
+      document.getElementById("loader-overlay").style.display = "none";
 
       /* ============================================================
-         1. SES SENTEZLEYİCİ (WEB AUDIO API - HARİCİ SES DOSYASI YOK)
+         1. WEB AUDIO API SES MOTORU (DIŞ DOSYA GEREKTİRMEZ)
          ============================================================ */
       const SoundFX = {
         ctx: null,
@@ -720,17 +863,17 @@
           return this.ctx;
         },
 
-        startRumble() {
+        startRumble(intensity) {
           const ctx = this.ensureCtx();
           if (!ctx || this.rumbleGain) return;
-
           const gain = ctx.createGain();
+          const targetVol = Math.min(0.22, 0.08 + (intensity || 1) * 0.07);
           gain.gain.setValueAtTime(0.001, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 0.6);
+          gain.gain.exponentialRampToValueAtTime(targetVol, ctx.currentTime + 0.5);
 
           const osc = ctx.createOscillator();
           osc.type = "triangle";
-          osc.frequency.setValueAtTime(44, ctx.currentTime);
+          osc.frequency.setValueAtTime(42, ctx.currentTime);
 
           const bufSize = ctx.sampleRate * 2;
           const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
@@ -742,13 +885,12 @@
 
           const filter = ctx.createBiquadFilter();
           filter.type = "lowpass";
-          filter.frequency.setValueAtTime(115, ctx.currentTime);
+          filter.frequency.setValueAtTime(125, ctx.currentTime);
 
           osc.connect(gain);
           noise.connect(filter);
           filter.connect(gain);
           gain.connect(ctx.destination);
-
           osc.start();
           noise.start();
           this.rumbleGain = gain;
@@ -761,27 +903,26 @@
           const now = this.ctx.currentTime;
           try {
             this.rumbleGain.gain.cancelScheduledValues(now);
-            this.rumbleGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
-            const oldOsc = this.rumbleOsc;
-            const oldNoise = this.noiseNode;
+            this.rumbleGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+            const o = this.rumbleOsc, n = this.noiseNode;
             setTimeout(() => {
-              try { oldOsc.stop(); } catch (e) {}
-              try { oldNoise.stop(); } catch (e) {}
-            }, 500);
+              try { o.stop(); } catch (e) {}
+              try { n.stop(); } catch (e) {}
+            }, 450);
           } catch (e) {}
           this.rumbleGain = null;
           this.rumbleOsc = null;
           this.noiseNode = null;
         },
 
-        playBeep(freq, dur, type, vol) {
+        beep(freq, dur, type, vol) {
           const ctx = this.ensureCtx();
           if (!ctx) return;
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = type || "sine";
           osc.frequency.setValueAtTime(freq, ctx.currentTime);
-          gain.gain.setValueAtTime(vol || 0.1, ctx.currentTime);
+          gain.gain.setValueAtTime(vol || 0.08, ctx.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
           osc.connect(gain);
           gain.connect(ctx.destination);
@@ -790,113 +931,101 @@
         },
 
         playAlarm() {
-          this.playBeep(680, 0.16, "sawtooth", 0.08);
-          setTimeout(() => this.playBeep(520, 0.22, "sawtooth", 0.08), 180);
-          setTimeout(() => this.playBeep(680, 0.16, "sawtooth", 0.08), 380);
+          this.beep(700, 0.14, "sawtooth", 0.07);
+          setTimeout(() => this.beep(520, 0.18, "sawtooth", 0.07), 160);
+          setTimeout(() => this.beep(700, 0.14, "sawtooth", 0.07), 340);
         },
 
-        playGlassCrack() {
-          this.playBeep(2400, 0.06, "square", 0.06);
-          setTimeout(() => this.playBeep(1800, 0.09, "triangle", 0.05), 55);
-          setTimeout(() => this.playBeep(3100, 0.07, "sawtooth", 0.04), 100);
+        playGlassShatter() {
+          this.beep(2600, 0.05, "square", 0.06);
+          setTimeout(() => this.beep(1950, 0.08, "sawtooth", 0.055), 45);
+          setTimeout(() => this.beep(3300, 0.07, "triangle", 0.05), 95);
+          setTimeout(() => this.beep(1450, 0.1, "square", 0.04), 150);
         },
 
-        playSafeChime() {
-          this.playBeep(523.25, 0.14, "sine", 0.08);
-          setTimeout(() => this.playBeep(659.25, 0.18, "sine", 0.09), 110);
-          setTimeout(() => this.playBeep(783.99, 0.26, "sine", 0.08), 230);
+        playCheckpoint() {
+          this.beep(523.25, 0.12, "sine", 0.075);
+          setTimeout(() => this.beep(659.25, 0.16, "sine", 0.08), 110);
+        },
+
+        playSuccess() {
+          this.beep(523.25, 0.12, "sine", 0.08);
+          setTimeout(() => this.beep(659.25, 0.14, "sine", 0.085), 110);
+          setTimeout(() => this.beep(783.99, 0.16, "sine", 0.085), 220);
+          setTimeout(() => this.beep(1046.5, 0.28, "sine", 0.09), 340);
         }
       };
 
       /* ============================================================
-         2. PROSEDÜREL DOKULAR (PARKE, SERAMİK, TABLO, TABELALAR, CAM)
+         2. PROSEDÜREL DOKULAR (HARİCİ GÖRSEL YOK, ANINDA YÜKLENİR)
          ============================================================ */
       function makeParquetTexture() {
         const c = document.createElement("canvas");
-        c.width = 512;
-        c.height = 512;
+        c.width = 512; c.height = 512;
         const ctx = c.getContext("2d");
         ctx.fillStyle = "#d8b48a";
         ctx.fillRect(0, 0, 512, 512);
-
-        const rows = 8;
-        const rowH = 512 / rows;
+        const rows = 8, rowH = 64;
         const tones = ["#d9b589", "#cca374", "#e0be94", "#c79d6e", "#d5ae80"];
-
         for (let r = 0; r < rows; r++) {
           let x = (r % 2) * -85;
           while (x < 512) {
             const w = 150 + ((r * 37 + x * 13) % 60);
             ctx.fillStyle = tones[Math.abs((r * 3 + Math.floor(x / 50)) % tones.length)];
             ctx.fillRect(x + 1, r * rowH + 1, w - 2, rowH - 2);
-
-            ctx.strokeStyle = "rgba(110, 70, 32, 0.11)";
-            ctx.lineWidth = 1;
-            for (let g = 0; g < 5; g++) {
-              const gy = r * rowH + 8 + g * 11;
-              ctx.beginPath();
-              ctx.moveTo(x + 4, gy);
-              ctx.lineTo(x + w - 4, gy + ((g % 2 === 0) ? 2 : -2));
-              ctx.stroke();
-            }
-            ctx.strokeStyle = "rgba(86, 56, 26, 0.25)";
+            ctx.strokeStyle = "rgba(86, 56, 26, 0.24)";
             ctx.strokeRect(x, r * rowH, w, rowH);
             x += w;
           }
         }
         const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
         tex.repeat.set(3.2, 3.2);
         return tex;
       }
 
-      function makeHallTileTexture() {
+      function makeTileTexture() {
         const c = document.createElement("canvas");
-        c.width = 256;
-        c.height = 256;
+        c.width = 256; c.height = 256;
         const ctx = c.getContext("2d");
         ctx.fillStyle = "#e2e8f0";
         ctx.fillRect(0, 0, 256, 256);
         for (let y = 0; y < 4; y++) {
           for (let x = 0; x < 4; x++) {
-            ctx.fillStyle = (x + y) % 2 === 0 ? "#e8eef5" : "#dce4ee";
+            ctx.fillStyle = (x + y) % 2 === 0 ? "#eaeff5" : "#dce4ee";
             ctx.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
           }
         }
         const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
         tex.repeat.set(2, 4);
         return tex;
       }
 
       function makeSignTexture(title, subtitle, bg, fg, border) {
         const c = document.createElement("canvas");
-        c.width = 512;
-        c.height = 160;
+        c.width = 512; c.height = 170;
         const ctx = c.getContext("2d");
         ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, 512, 160);
+        ctx.fillRect(0, 0, 512, 170);
         ctx.strokeStyle = border || "#ffffff";
         ctx.lineWidth = 10;
-        ctx.strokeRect(8, 8, 496, 144);
+        ctx.strokeRect(8, 8, 496, 154);
         ctx.fillStyle = fg;
-        ctx.font = "bold 52px Segoe UI, sans-serif";
+        ctx.font = "bold 48px Segoe UI, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(title, 256, subtitle ? 64 : 82);
+        ctx.fillText(title, 256, subtitle ? 64 : 86);
         if (subtitle) {
-          ctx.font = "bold 28px Segoe UI, sans-serif";
-          ctx.fillText(subtitle, 256, 118);
+          ctx.font = "bold 27px Segoe UI, sans-serif";
+          ctx.fillText(subtitle, 256, 122);
         }
         return new THREE.CanvasTexture(c);
       }
 
       function makePaintingTexture() {
         const c = document.createElement("canvas");
-        c.width = 256;
-        c.height = 192;
+        c.width = 256; c.height = 192;
         const ctx = c.getContext("2d");
         const grad = ctx.createLinearGradient(0, 0, 0, 140);
         grad.addColorStop(0, "#60a5fa");
@@ -904,71 +1033,73 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 256, 192);
         ctx.fillStyle = "#fde047";
-        ctx.beginPath();
-        ctx.arc(195, 50, 22, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#2563eb";
-        ctx.fillRect(0, 128, 256, 64);
-        ctx.fillStyle = "#166534";
-        ctx.beginPath();
-        ctx.moveTo(0, 132);
-        ctx.lineTo(75, 72);
-        ctx.lineTo(155, 132);
-        ctx.closePath();
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(195, 50, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#2563eb"; ctx.fillRect(0, 128, 256, 64);
         ctx.fillStyle = "#15803d";
-        ctx.beginPath();
-        ctx.moveTo(100, 132);
-        ctx.lineTo(175, 86);
-        ctx.lineTo(256, 132);
-        ctx.closePath();
-        ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, 132); ctx.lineTo(80, 70); ctx.lineTo(165, 132); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#166534";
+        ctx.beginPath(); ctx.moveTo(105, 132); ctx.lineTo(185, 84); ctx.lineTo(256, 132); ctx.closePath(); ctx.fill();
         return new THREE.CanvasTexture(c);
       }
 
       function makeGlassCrackTexture() {
         const c = document.createElement("canvas");
-        c.width = 512;
-        c.height = 512;
+        c.width = 512; c.height = 512;
         const ctx = c.getContext("2d");
         ctx.clearRect(0, 0, 512, 512);
         const cx = 256, cy = 240;
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.94)";
         ctx.lineWidth = 3.2;
-
-        for (let i = 0; i < 14; i++) {
-          const angle = (i / 14) * Math.PI * 2 + (i % 3) * 0.12;
+        for (let i = 0; i < 16; i++) {
+          const angle = (i / 16) * Math.PI * 2 + (i % 3) * 0.11;
           ctx.beginPath();
           ctx.moveTo(cx, cy);
           let r = 0;
-          let x = cx, y = cy;
-          while (r < 250) {
-            r += 35 + ((i * 19 + r) % 30);
+          while (r < 255) {
+            r += 32 + ((i * 19 + r) % 28);
             const jitter = ((r % 2 === 0) ? 1 : -1) * 0.08;
-            x = cx + Math.cos(angle + jitter) * r;
-            y = cy + Math.sin(angle + jitter) * r;
-            ctx.lineTo(x, y);
+            ctx.lineTo(cx + Math.cos(angle + jitter) * r, cy + Math.sin(angle + jitter) * r);
           }
           ctx.stroke();
         }
-        [45, 95, 155].forEach((rad) => {
-          ctx.beginPath();
-          ctx.lineWidth = 2;
-          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-          ctx.stroke();
+        [44, 96, 158].forEach((rad) => {
+          ctx.beginPath(); ctx.lineWidth = 2; ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
         });
         return new THREE.CanvasTexture(c);
       }
 
+      function makeBuildingFacadeTexture(baseHex, windowHex) {
+        const c = document.createElement("canvas");
+        c.width = 256; c.height = 512;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(0, 0, 256, 512);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.08)";
+        for (let y = 0; y < 512; y += 64) ctx.fillRect(0, y, 256, 4);
+        for (let row = 0; row < 7; row++) {
+          for (let col = 0; col < 3; col++) {
+            const wx = 26 + col * 74;
+            const wy = 24 + row * 68;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(wx - 3, wy - 3, 50, 42);
+            ctx.fillStyle = windowHex || "#7dd3fc";
+            ctx.fillRect(wx, wy, 44, 36);
+            ctx.fillStyle = "rgba(255,255,255,0.35)";
+            ctx.fillRect(wx + 2, wy + 2, 16, 32);
+          }
+        }
+        return new THREE.CanvasTexture(c);
+      }
+
       /* ============================================================
-         3. SAHNE, KAMERA VE AYDINLIK GÜNDÜZ IŞIKLANDIRMASI
+         3. SAHNE, KAMERA VE KATMANLI GÜNDÜZ AYDINLATMASI
          ============================================================ */
       const container = document.getElementById("canvas-container");
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xdbeeff);
-      scene.fog = new THREE.Fog(0xdbeeff, 22, 46);
+      scene.background = new THREE.Color(0xcfe8ff);
+      scene.fog = new THREE.Fog(0xcfe8ff, 34, 82);
 
-      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 80);
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 130);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -977,45 +1108,43 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       container.appendChild(renderer.domElement);
 
-      const hemiLight = new THREE.HemisphereLight(0xf8fbff, 0xd4c3aa, 0.92);
-      hemiLight.position.set(0, 12, 0);
+      const hemiLight = new THREE.HemisphereLight(0xf8fbff, 0xc7d2c0, 0.95);
+      hemiLight.position.set(0, 22, 0);
       scene.add(hemiLight);
 
-      const sunLight = new THREE.DirectionalLight(0xfff7e6, 0.95);
-      sunLight.position.set(-10, 13, 6);
+      const sunLight = new THREE.DirectionalLight(0xfff7e6, 0.98);
+      sunLight.position.set(-10, 19, 11);
       sunLight.castShadow = true;
       sunLight.shadow.mapSize.width = 1024;
       sunLight.shadow.mapSize.height = 1024;
       sunLight.shadow.camera.near = 2;
-      sunLight.shadow.camera.far = 32;
-      sunLight.shadow.camera.left = -10;
-      sunLight.shadow.camera.right = 10;
-      sunLight.shadow.camera.top = 9;
-      sunLight.shadow.camera.bottom = -9;
-      sunLight.shadow.bias = -0.0005;
+      sunLight.shadow.camera.far = 48;
+      sunLight.shadow.camera.left = -15;
+      sunLight.shadow.camera.right = 15;
+      sunLight.shadow.camera.top = 14;
+      sunLight.shadow.camera.bottom = -14;
+      sunLight.shadow.bias = -0.0006;
       scene.add(sunLight);
+      scene.add(sunLight.target);
 
-      const roomFillLight = new THREE.PointLight(0xfff4dd, 0.45, 16);
-      roomFillLight.position.set(-1.2, 3.2, 0.2);
+      const roomFillLight = new THREE.PointLight(0xfff5e0, 0.45, 16);
+      roomFillLight.position.set(-1.2, 4.8, 0.2);
       scene.add(roomFillLight);
 
-      const hallwayLight = new THREE.PointLight(0xf0f9ff, 0.45, 11);
-      hallwayLight.position.set(4.8, 3.3, 0);
+      const hallwayLight = new THREE.PointLight(0xe0f2fe, 0.45, 12);
+      hallwayLight.position.set(5.0, 4.8, 0.0);
       scene.add(hallwayLight);
 
-      const apartmentGroup = new THREE.Group();
-      scene.add(apartmentGroup);
+      const stairLight = new THREE.PointLight(0xf0fdf4, 0.5, 10);
+      stairLight.position.set(8.6, 4.2, 2.1);
+      scene.add(stairLight);
 
-      /* ============================================================
-         4. APARTMAN DAİRESİ & SALON MİMARİSİ
-         ============================================================ */
-      const wallMat = new THREE.MeshStandardMaterial({ color: 0xf7f5ef, roughness: 0.88 });
-      const hallWallMat = new THREE.MeshStandardMaterial({ color: 0xeef2f6, roughness: 0.85 });
-      const baseboardMat = new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: 0.7 });
-      const woodDarkMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.65 });
-      const woodWarmMat = new THREE.MeshStandardMaterial({ color: 0x9c6b3b, roughness: 0.62 });
-      const oakTableMat = new THREE.MeshStandardMaterial({ color: 0x8d5b32, roughness: 0.55 });
-      const metalMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.55, roughness: 0.35 });
+      const FLOOR_Y = 1.6;
+      const buildingGroup = new THREE.Group();
+      scene.add(buildingGroup);
+
+      // Mesafe tabanlı basit LOD detay listesi
+      const lodGroups = [];
 
       function addBox(parent, w, h, d, mat, x, y, z, castShadow, receiveShadow) {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -1026,79 +1155,93 @@
         return mesh;
       }
 
+      /* ============================================================
+         4. İÇ MEKÂN (SALON + HOL) + DIŞ CEPHE KAİDESİ (Y = 1.6)
+         ============================================================ */
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xf7f5ef, roughness: 0.88 });
+      const hallWallMat = new THREE.MeshStandardMaterial({ color: 0xeef2f6, roughness: 0.85 });
+      const exteriorWallMat = new THREE.MeshStandardMaterial({ color: 0xf1e7d8, roughness: 0.85 });
+      const plinthMat = new THREE.MeshStandardMaterial({ color: 0xb8c2cc, roughness: 0.9 });
+      const baseboardMat = new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: 0.7 });
+      const woodDarkMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.65 });
+      const woodWarmMat = new THREE.MeshStandardMaterial({ color: 0x9c6b3b, roughness: 0.62 });
+      const oakTableMat = new THREE.MeshStandardMaterial({ color: 0x8d5b32, roughness: 0.55 });
+      const metalMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.55, roughness: 0.35 });
+
+      // Zemin kat kaidesi (binanın dışarıdan tutarlı apartman görünümü)
+      addBox(buildingGroup, 12.88, FLOOR_Y, 9.48, plinthMat, 0.25, FLOOR_Y / 2, 0, true, true);
+      [-4.2, -1.6, 1.0, 4.2].forEach((wx) => {
+        addBox(buildingGroup, 1.3, 0.85, 0.08, new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.4 }), wx, 0.85, 4.75, false);
+        addBox(buildingGroup, 1.12, 0.68, 0.09, new THREE.MeshStandardMaterial({ color: 0x93c5fd, roughness: 0.25 }), wx, 0.85, 4.76, false);
+      });
+
       // Salon Parke Zemin
       const livingFloor = new THREE.Mesh(
         new THREE.PlaneGeometry(9.5, 9.0),
         new THREE.MeshStandardMaterial({ map: makeParquetTexture(), roughness: 0.78 })
       );
       livingFloor.rotation.x = -Math.PI / 2;
-      livingFloor.position.set(-1.25, 0, 0);
+      livingFloor.position.set(-1.25, FLOOR_Y + 0.004, 0);
       livingFloor.receiveShadow = true;
-      apartmentGroup.add(livingFloor);
+      buildingGroup.add(livingFloor);
 
       // Apartman Holü Seramik Zemin
       const hallFloor = new THREE.Mesh(
         new THREE.PlaneGeometry(3.0, 9.0),
-        new THREE.MeshStandardMaterial({ map: makeHallTileTexture(), roughness: 0.7 })
+        new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.7 })
       );
       hallFloor.rotation.x = -Math.PI / 2;
-      hallFloor.position.set(5.0, 0.002, 0);
+      hallFloor.position.set(5.0, FLOOR_Y + 0.006, 0);
       hallFloor.receiveShadow = true;
-      apartmentGroup.add(hallFloor);
+      buildingGroup.add(hallFloor);
 
-      // Dış Balkon ve Korkuluklar
-      addBox(apartmentGroup, 2.0, 0.14, 5.0, new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 }), -7.0, -0.07, 0.5, false, true);
-      const railMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.4, roughness: 0.5 });
-      addBox(apartmentGroup, 0.07, 1.05, 5.0, railMat, -7.96, 0.52, 0.5, true);
-      addBox(apartmentGroup, 2.0, 0.07, 0.07, railMat, -7.0, 1.02, -1.96, true);
-      addBox(apartmentGroup, 2.0, 0.07, 0.07, railMat, -7.0, 1.02, 2.96, true);
+      // Dış Balkon (Sol Cephe)
+      addBox(buildingGroup, 2.0, 0.16, 5.0, new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 }), -7.0, FLOOR_Y - 0.08, 0.5, true, true);
+      const railMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.45, roughness: 0.45 });
+      addBox(buildingGroup, 0.07, 1.05, 5.0, railMat, -7.96, FLOOR_Y + 0.52, 0.5, true);
+      addBox(buildingGroup, 2.0, 0.07, 0.07, railMat, -7.0, FLOOR_Y + 1.02, -1.96, true);
+      addBox(buildingGroup, 2.0, 0.07, 0.07, railMat, -7.0, FLOOR_Y + 1.02, 2.96, true);
       for (let z = -1.6; z <= 2.7; z += 0.55) {
-        addBox(apartmentGroup, 0.04, 1.0, 0.04, railMat, -7.96, 0.5, z, false);
+        addBox(buildingGroup, 0.04, 1.0, 0.04, railMat, -7.96, FLOOR_Y + 0.5, z, false);
       }
-      addBox(apartmentGroup, 0.42, 0.36, 0.42, new THREE.MeshStandardMaterial({ color: 0xc26d42, roughness: 0.8 }), -7.3, 0.18, 2.2, true);
+      addBox(buildingGroup, 0.42, 0.36, 0.42, new THREE.MeshStandardMaterial({ color: 0xc26d42, roughness: 0.8 }), -7.3, FLOOR_Y + 0.18, 2.2, true);
       const plantBush = new THREE.Mesh(
         new THREE.DodecahedronGeometry(0.32, 1),
         new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.85 })
       );
-      plantBush.position.set(-7.3, 0.55, 2.2);
+      plantBush.position.set(-7.3, FLOOR_Y + 0.55, 2.2);
       plantBush.castShadow = true;
-      apartmentGroup.add(plantBush);
-
-      // Uzak gündüz şehir silueti
-      const bgColors = [0xc7dcf0, 0xb8d1e8, 0xd0e2f2];
-      [[-15, 2.8, -5, 3, 5.6, 3], [-16, 3.6, 1.5, 3.2, 7.2, 3.5], [-14.5, 2.2, 7.5, 2.8, 4.4, 3]].forEach((b, i) => {
-        addBox(scene, b[3], b[4], b[5], new THREE.MeshStandardMaterial({ color: bgColors[i], roughness: 0.95 }), b[0], b[1] - 1.5, b[2], false, false);
-      });
+      buildingGroup.add(plantBush);
 
       // Arka Duvar
-      addBox(apartmentGroup, 12.74, 3.8, 0.24, wallMat, 0.25, 1.9, -4.62, false, true);
-      addBox(apartmentGroup, 12.5, 0.14, 0.05, baseboardMat, 0.25, 0.07, -4.48, false, true);
+      addBox(buildingGroup, 12.84, 3.8, 0.24, wallMat, 0.25, FLOOR_Y + 1.9, -4.62, true, true);
+      addBox(buildingGroup, 12.84, 3.8, 0.04, exteriorWallMat, 0.25, FLOOR_Y + 1.9, -4.75, false, true);
+      addBox(buildingGroup, 12.5, 0.14, 0.05, baseboardMat, 0.25, FLOOR_Y + 0.07, -4.48, false, true);
 
-      // Sol Duvar + Pencere / Balkon Açıklığı
-      addBox(apartmentGroup, 0.24, 3.8, 3.1, wallMat, -6.12, 1.9, -2.95, false, true);
-      addBox(apartmentGroup, 0.24, 3.8, 2.3, wallMat, -6.12, 1.9, 3.35, false, true);
-      addBox(apartmentGroup, 0.24, 1.0, 3.6, wallMat, -6.12, 3.3, 0.4, false, true);
-      addBox(apartmentGroup, 0.24, 0.35, 3.6, wallMat, -6.12, 0.175, 0.4, false, true);
+      // Sol Duvar + Pencere / Balkon Doğraması
+      addBox(buildingGroup, 0.24, 3.8, 3.1, wallMat, -6.12, FLOOR_Y + 1.9, -2.95, true, true);
+      addBox(buildingGroup, 0.24, 3.8, 2.3, wallMat, -6.12, FLOOR_Y + 1.9, 3.35, true, true);
+      addBox(buildingGroup, 0.24, 1.0, 3.6, wallMat, -6.12, FLOOR_Y + 3.3, 0.4, true, true);
+      addBox(buildingGroup, 0.24, 0.35, 3.6, wallMat, -6.12, FLOOR_Y + 0.175, 0.4, false, true);
 
       const windowFrameMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
-      addBox(apartmentGroup, 0.14, 2.5, 0.1, windowFrameMat, -6.08, 1.55, -1.35, true);
-      addBox(apartmentGroup, 0.14, 2.5, 0.1, windowFrameMat, -6.08, 1.55, 0.4, true);
-      addBox(apartmentGroup, 0.14, 2.5, 0.1, windowFrameMat, -6.08, 1.55, 2.15, true);
-      addBox(apartmentGroup, 0.14, 0.1, 3.6, windowFrameMat, -6.08, 2.78, 0.4, true);
-      addBox(apartmentGroup, 0.14, 0.1, 3.6, windowFrameMat, -6.08, 0.36, 0.4, true);
+      addBox(buildingGroup, 0.14, 2.5, 0.1, windowFrameMat, -6.08, FLOOR_Y + 1.55, -1.35, true);
+      addBox(buildingGroup, 0.14, 2.5, 0.1, windowFrameMat, -6.08, FLOOR_Y + 1.55, 0.4, true);
+      addBox(buildingGroup, 0.14, 2.5, 0.1, windowFrameMat, -6.08, FLOOR_Y + 1.55, 2.15, true);
+      addBox(buildingGroup, 0.14, 0.1, 3.6, windowFrameMat, -6.08, FLOOR_Y + 2.78, 0.4, true);
+      addBox(buildingGroup, 0.14, 0.1, 3.6, windowFrameMat, -6.08, FLOOR_Y + 0.36, 0.4, true);
 
       const glassMat = new THREE.MeshStandardMaterial({
         color: 0xbae6fd,
         transparent: true,
-        opacity: 0.38,
+        opacity: 0.36,
         roughness: 0.1,
-        metalness: 0.1
+        metalness: 0.12
       });
       const windowGlass = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.38, 3.44), glassMat);
-      windowGlass.position.set(-6.08, 1.57, 0.4);
-      apartmentGroup.add(windowGlass);
+      windowGlass.position.set(-6.08, FLOOR_Y + 1.57, 0.4);
+      buildingGroup.add(windowGlass);
 
-      // Kırık cam çatlak katmanı
       const crackMat = new THREE.MeshBasicMaterial({
         map: makeGlassCrackTexture(),
         transparent: true,
@@ -1108,34 +1251,36 @@
       });
       const glassCrackOverlay = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 2.25), crackMat);
       glassCrackOverlay.rotation.y = Math.PI / 2;
-      glassCrackOverlay.position.set(-5.98, 1.57, 0.4);
-      apartmentGroup.add(glassCrackOverlay);
+      glassCrackOverlay.position.set(-5.98, FLOOR_Y + 1.57, 0.4);
+      buildingGroup.add(glassCrackOverlay);
 
-      // Tül Perdeler
       const curtainMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, transparent: true, opacity: 0.85 });
-      const curtainL = addBox(apartmentGroup, 0.12, 2.75, 0.45, curtainMat, -5.88, 1.58, -1.55, false);
-      const curtainR = addBox(apartmentGroup, 0.12, 2.75, 0.45, curtainMat, -5.88, 1.58, 2.35, false);
+      const curtainL = addBox(buildingGroup, 0.12, 2.75, 0.45, curtainMat, -5.88, FLOOR_Y + 1.58, -1.55, false);
+      const curtainR = addBox(buildingGroup, 0.12, 2.75, 0.45, curtainMat, -5.88, FLOOR_Y + 1.58, 2.35, false);
 
-      // Salon–Hol Bölme Duvarı ve Kapı Kasası
-      addBox(apartmentGroup, 0.24, 3.8, 3.55, wallMat, 3.5, 1.9, -2.725, true, true);
-      addBox(apartmentGroup, 0.24, 3.8, 3.55, wallMat, 3.5, 1.9, 2.725, true, true);
-      addBox(apartmentGroup, 0.24, 1.35, 1.9, wallMat, 3.5, 3.125, 0, true, true);
+      // Salon-Hol Bölme Duvarı (Kapı Açıklığı z: -0.95 .. 0.95)
+      addBox(buildingGroup, 0.24, 3.8, 3.55, wallMat, 3.5, FLOOR_Y + 1.9, -2.725, true, true);
+      addBox(buildingGroup, 0.24, 3.8, 3.55, wallMat, 3.5, FLOOR_Y + 1.9, 2.725, true, true);
+      addBox(buildingGroup, 0.24, 1.35, 1.9, wallMat, 3.5, FLOOR_Y + 3.125, 0, true, true);
+      addBox(buildingGroup, 0.3, 2.48, 0.1, woodDarkMat, 3.5, FLOOR_Y + 1.24, -0.95, true);
+      addBox(buildingGroup, 0.3, 2.48, 0.1, woodDarkMat, 3.5, FLOOR_Y + 1.24, 0.95, true);
+      addBox(buildingGroup, 0.3, 0.1, 2.0, woodDarkMat, 3.5, FLOOR_Y + 2.45, 0, true);
 
-      addBox(apartmentGroup, 0.3, 2.48, 0.1, woodDarkMat, 3.5, 1.24, -0.95, true);
-      addBox(apartmentGroup, 0.3, 2.48, 0.1, woodDarkMat, 3.5, 1.24, 0.95, true);
-      addBox(apartmentGroup, 0.3, 0.1, 2.0, woodDarkMat, 3.5, 2.45, 0, true);
+      // Hol Doğu Duvarı (Merdiven Dairesi Kapı Açıklığı z: 1.35 .. 2.85)
+      addBox(buildingGroup, 0.24, 3.8, 5.95, hallWallMat, 6.56, FLOOR_Y + 1.9, -1.625, true, true);
+      addBox(buildingGroup, 0.24, 3.8, 1.75, hallWallMat, 6.56, FLOOR_Y + 1.9, 3.725, true, true);
+      addBox(buildingGroup, 0.24, 1.35, 1.5, hallWallMat, 6.56, FLOOR_Y + 3.125, 2.1, true, true);
 
-      // Sağ Hol Duvarı & Ön Kesit Sınır Duvarı
-      addBox(apartmentGroup, 0.24, 3.8, 9.24, hallWallMat, 6.62, 1.9, 0, false, true);
-      addBox(apartmentGroup, 12.74, 0.32, 0.22, wallMat, 0.25, 0.16, 4.61, false, true);
+      // Ön Kesit Sınır Duvarı
+      addBox(buildingGroup, 12.84, 0.34, 0.24, exteriorWallMat, 0.25, FLOOR_Y + 0.17, 4.62, true, true);
 
       /* ============================================================
-         5. SALON MOBİLYALARI & SARSINTIYA TEPKİ VEREN OBJELER
+         5. SALON MOBİLYALARI (MASA, SANDALYE, DOLAP, TV, KİTAPLIK)
          ============================================================ */
-      // A) Sağlam Yemek / Çalışma Masası (GÜVENLİ BÖLGE)
+      // A) Sağlam Masa (Güvenli Çök-Kapan-Tutun Alanı)
       const tableGroup = new THREE.Group();
-      tableGroup.position.set(-1.4, 0, 1.3);
-      apartmentGroup.add(tableGroup);
+      tableGroup.position.set(-1.4, FLOOR_Y, 1.3);
+      buildingGroup.add(tableGroup);
 
       addBox(tableGroup, 2.25, 0.12, 1.35, oakTableMat, 0, 1.04, 0, true, true);
       [[-0.98, -0.54], [0.98, -0.54], [-0.98, 0.54], [0.98, 0.54]].forEach(([lx, lz]) => {
@@ -1150,7 +1295,6 @@
       mug.castShadow = true;
       tableGroup.add(mug);
 
-      // Masa arkası 2 sandalye (ön kısım Çök-Kapan-Tutun için açık)
       [-0.55, 0.55].forEach((cx) => {
         const chair = new THREE.Group();
         chair.position.set(cx, 0, -0.82);
@@ -1167,27 +1311,33 @@
         new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide, transparent: true, opacity: 0.28 })
       );
       safeZoneRing.rotation.x = -Math.PI / 2;
-      safeZoneRing.position.set(-1.4, 0.015, 1.3);
-      apartmentGroup.add(safeZoneRing);
+      safeZoneRing.position.set(-1.4, FLOOR_Y + 0.02, 1.3);
+      buildingGroup.add(safeZoneRing);
 
       const rug = new THREE.Mesh(
         new THREE.PlaneGeometry(4.4, 3.1),
         new THREE.MeshStandardMaterial({ color: 0xe7dfd3, roughness: 0.95 })
       );
       rug.rotation.x = -Math.PI / 2;
-      rug.position.set(-1.4, 0.008, 1.3);
+      rug.position.set(-1.4, FLOOR_Y + 0.01, 1.3);
       rug.receiveShadow = true;
-      apartmentGroup.add(rug);
+      buildingGroup.add(rug);
 
-      // B) TV Ünitesi
+      // B) Dolap (Sol ön köşe)
+      const cabinetGroup = new THREE.Group();
+      cabinetGroup.position.set(-5.25, FLOOR_Y, 3.6);
+      buildingGroup.add(cabinetGroup);
+      addBox(cabinetGroup, 1.22, 1.95, 0.92, woodWarmMat, 0, 0.975, 0, true, true);
+      addBox(cabinetGroup, 0.04, 1.82, 0.42, woodDarkMat, 0.61, 0.98, -0.22, false);
+      addBox(cabinetGroup, 0.04, 1.82, 0.42, woodDarkMat, 0.61, 0.98, 0.22, false);
+      addBox(cabinetGroup, 0.04, 0.22, 0.04, metalMat, 0.65, 1.02, -0.06, false);
+      addBox(cabinetGroup, 0.04, 0.22, 0.04, metalMat, 0.65, 1.02, 0.06, false);
+
+      // C) TV Ünitesi
       const tvUnit = new THREE.Group();
-      tvUnit.position.set(-2.8, 0, -4.0);
-      apartmentGroup.add(tvUnit);
-
+      tvUnit.position.set(-2.8, FLOOR_Y, -4.0);
+      buildingGroup.add(tvUnit);
       addBox(tvUnit, 2.3, 0.52, 0.56, woodWarmMat, 0, 0.26, 0, true, true);
-      addBox(tvUnit, 0.7, 0.36, 0.04, woodDarkMat, -0.72, 0.27, 0.29, false);
-      addBox(tvUnit, 0.7, 0.36, 0.04, woodDarkMat, 0.72, 0.27, 0.29, false);
-
       const tvScreenGroup = new THREE.Group();
       tvScreenGroup.position.set(0, 0.52, 0);
       tvUnit.add(tvScreenGroup);
@@ -1196,10 +1346,10 @@
       addBox(tvScreenGroup, 1.56, 0.92, 0.07, new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 }), 0, 0.65, 0, true);
       addBox(tvScreenGroup, 1.46, 0.82, 0.02, new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.2, metalness: 0.25 }), 0, 0.65, 0.036, false);
 
-      // C) Duvar Tablosu
+      // D) Duvar Tablosu
       const paintingPivot = new THREE.Group();
-      paintingPivot.position.set(-0.6, 2.35, -4.46);
-      apartmentGroup.add(paintingPivot);
+      paintingPivot.position.set(-0.6, FLOOR_Y + 2.35, -4.46);
+      buildingGroup.add(paintingPivot);
       addBox(paintingPivot, 1.18, 0.88, 0.05, woodDarkMat, 0, -0.35, 0, true);
       const artMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(1.04, 0.74),
@@ -1208,11 +1358,10 @@
       artMesh.position.set(0, -0.35, 0.03);
       paintingPivot.add(artMesh);
 
-      // D) Kitaplık ve Gevşek Kitaplar
+      // E) Kitaplık ve Gevşek Kitaplar
       const shelfGroup = new THREE.Group();
-      shelfGroup.position.set(1.3, 0, -4.05);
-      apartmentGroup.add(shelfGroup);
-
+      shelfGroup.position.set(1.25, FLOOR_Y, -4.05);
+      buildingGroup.add(shelfGroup);
       addBox(shelfGroup, 1.65, 2.15, 0.44, woodWarmMat, 0, 1.075, -0.18, true, true);
       addBox(shelfGroup, 0.08, 2.15, 0.48, woodDarkMat, -0.79, 1.075, 0, true);
       addBox(shelfGroup, 0.08, 2.15, 0.48, woodDarkMat, 0.79, 1.075, 0, true);
@@ -1231,19 +1380,17 @@
           const isLoose = (rowIdx >= 1 && (i === 2 || i === 5 || i === 7));
           if (isLoose) {
             const book = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.24), mat);
-            const wx = 1.3 + bx;
-            const wy = shelfY + bh / 2;
-            const wz = -4.05 + 0.05;
+            const wx = 1.25 + bx, wy = FLOOR_Y + shelfY + bh / 2, wz = -4.05 + 0.05;
             book.position.set(wx, wy, wz);
             book.castShadow = true;
-            apartmentGroup.add(book);
+            buildingGroup.add(book);
             fallingBooks.push({
               mesh: book,
               homePos: new THREE.Vector3(wx, wy, wz),
               vel: new THREE.Vector3(),
               rotVel: new THREE.Vector3(),
               fallen: false,
-              triggerAt: 1.5 + fallingBooks.length * 1.15
+              triggerAt: 1.4 + fallingBooks.length * 1.1
             });
           } else {
             addBox(shelfGroup, bw, bh, 0.24, mat, bx, shelfY + bh / 2, 0.03, true);
@@ -1251,10 +1398,10 @@
         }
       });
 
-      // E) Koltuk
+      // F) Koltuk
       const sofaGroup = new THREE.Group();
-      sofaGroup.position.set(-5.05, 0, -2.85);
-      apartmentGroup.add(sofaGroup);
+      sofaGroup.position.set(-5.05, FLOOR_Y, -2.85);
+      buildingGroup.add(sofaGroup);
       const sofaMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 });
       const cushionMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
       addBox(sofaGroup, 0.92, 0.42, 1.9, sofaMat, 0, 0.21, 0, true, true);
@@ -1264,11 +1411,11 @@
       addBox(sofaGroup, 0.65, 0.14, 0.74, cushionMat, 0.08, 0.46, -0.4, true);
       addBox(sofaGroup, 0.65, 0.14, 0.74, cushionMat, 0.08, 0.46, 0.4, true);
 
-      // F) Tavan Kirişi ve Sallanan Avize
-      addBox(apartmentGroup, 9.5, 0.16, 0.26, new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 }), -1.25, 3.75, 0, false);
+      // G) Sallanan Avize
+      addBox(buildingGroup, 9.5, 0.16, 0.26, new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 }), -1.25, FLOOR_Y + 3.75, 0, false);
       const chandelierPivot = new THREE.Group();
-      chandelierPivot.position.set(-1.25, 3.68, 0);
-      apartmentGroup.add(chandelierPivot);
+      chandelierPivot.position.set(-1.25, FLOOR_Y + 3.68, 0);
+      buildingGroup.add(chandelierPivot);
       const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.82, 8), new THREE.MeshStandardMaterial({ color: 0x334155 }));
       rod.position.y = -0.41;
       chandelierPivot.add(rod);
@@ -1278,19 +1425,13 @@
       );
       shade.position.y = -0.86;
       chandelierPivot.add(shade);
-      const bulb = new THREE.Mesh(
-        new THREE.SphereGeometry(0.11, 12, 12),
-        new THREE.MeshBasicMaterial({ color: 0xfffbeb })
-      );
-      bulb.position.y = -0.92;
-      chandelierPivot.add(bulb);
 
       /* ============================================================
-         6. HOL: ASANSÖR KABİNİ / KAPISI VE GÜVENLİ ÇIKIŞ KAPISI
+         6. HOL: ASANSÖR + YANGIN KAPILI MERDİVEN DAİRESİ
          ============================================================ */
       const elevatorGroup = new THREE.Group();
-      elevatorGroup.position.set(6.42, 0, -2.2);
-      apartmentGroup.add(elevatorGroup);
+      elevatorGroup.position.set(6.42, FLOOR_Y, -2.2);
+      buildingGroup.add(elevatorGroup);
 
       addBox(elevatorGroup, 0.22, 2.55, 1.95, new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.4 }), 0.08, 1.275, 0, false);
       addBox(elevatorGroup, 0.14, 2.32, 1.56, new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 }), 0.1, 1.16, 0, false);
@@ -1315,91 +1456,298 @@
       elevAlarmLight.position.set(-0.35, 2.8, 0);
       elevatorGroup.add(elevAlarmLight);
 
-      // Güvenli Çıkış / Merdiven Kapısı
-      const exitGroup = new THREE.Group();
-      exitGroup.position.set(6.42, 0, 2.15);
-      apartmentGroup.add(exitGroup);
+      // Yangın / Koruma Kapısı (Merdiven Dairesi Girişi)
+      const fireDoorGroup = new THREE.Group();
+      fireDoorGroup.position.set(6.55, FLOOR_Y, 2.1);
+      buildingGroup.add(fireDoorGroup);
+      addBox(fireDoorGroup, 0.28, 2.48, 0.1, new THREE.MeshStandardMaterial({ color: 0x14532d }), 0, 1.24, -0.75, true);
+      addBox(fireDoorGroup, 0.28, 2.48, 0.1, new THREE.MeshStandardMaterial({ color: 0x14532d }), 0, 1.24, 0.75, true);
+      addBox(fireDoorGroup, 0.28, 0.1, 1.6, new THREE.MeshStandardMaterial({ color: 0x14532d }), 0, 2.45, 0, true);
 
-      addBox(exitGroup, 0.2, 2.45, 1.48, new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.6 }), 0.08, 1.225, 0, false);
-      const exitDoorPivot = new THREE.Group();
-      exitDoorPivot.position.set(-0.02, 0, -0.62);
-      exitGroup.add(exitDoorPivot);
-      addBox(exitDoorPivot, 0.07, 2.32, 1.24, new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45 }), 0, 1.16, 0.62, true);
-      addBox(exitDoorPivot, 0.08, 0.08, 0.9, metalMat, -0.05, 1.05, 0.62, false);
+      const fireDoorPivot = new THREE.Group();
+      fireDoorPivot.position.set(0.02, 0, -0.68);
+      fireDoorGroup.add(fireDoorPivot);
+      addBox(fireDoorPivot, 0.08, 2.34, 1.36, new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45 }), 0, 1.17, 0.68, true);
+      addBox(fireDoorPivot, 0.06, 0.08, 0.92, metalMat, -0.06, 1.05, 0.68, false);
+      addBox(fireDoorPivot, 0.09, 0.62, 0.28, new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.2 }), 0, 1.62, 0.68, false);
 
-      const exitSign = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.6, 0.48),
-        new THREE.MeshBasicMaterial({ map: makeSignTexture("GÜVENLİ ÇIKIŞ", "MERDİVEN", "#15803d", "#ffffff", "#86efac") })
+      const stairEntrySign = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.75, 0.54),
+        new THREE.MeshBasicMaterial({ map: makeSignTexture("MERDİVEN DAİRESİ", "GÜVENLİ ÇIKIŞ →", "#15803d", "#ffffff", "#86efac") })
       );
-      exitSign.rotation.y = -Math.PI / 2;
-      exitSign.position.set(-0.08, 2.78, 0);
-      exitGroup.add(exitSign);
+      stairEntrySign.rotation.y = -Math.PI / 2;
+      stairEntrySign.position.set(-0.16, 2.86, 0);
+      fireDoorGroup.add(stairEntrySign);
 
-      // Pencere ve Masa bilgilendirme işaretleri
+      // Merdiven Dairesi (Üst sahanlık + 8 basamak + korkuluklar + kontrol noktası)
+      const stairConcreteMat = new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.85 });
+      const stairWallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.85 });
+      const nosingMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 });
+
+      addBox(buildingGroup, 1.56, FLOOR_Y, 2.4, stairConcreteMat, 7.33, FLOOR_Y / 2, 2.1, true, true);
+
+      const stairCheckpointRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.48, 0.66, 28),
+        new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide, transparent: true, opacity: 0.48 })
+      );
+      stairCheckpointRing.rotation.x = -Math.PI / 2;
+      stairCheckpointRing.position.set(7.45, FLOOR_Y + 0.02, 2.1);
+      buildingGroup.add(stairCheckpointRing);
+
+      const STEP_COUNT = 8;
+      const stepDx = 2.4 / STEP_COUNT;
+      const stepDy = FLOOR_Y / STEP_COUNT;
+      for (let i = 0; i < STEP_COUNT; i++) {
+        const h = FLOOR_Y - i * stepDy;
+        const sx = 8.1 + i * stepDx + stepDx / 2;
+        addBox(buildingGroup, stepDx + 0.02, h, 2.34, stairConcreteMat, sx, h / 2, 2.1, true, true);
+        addBox(buildingGroup, 0.05, 0.015, 2.3, nosingMat, sx + stepDx / 2 - 0.03, h + 0.008, 2.1, false);
+      }
+
+      addBox(buildingGroup, 1.0, 0.06, 2.5, stairConcreteMat, 10.95, 0.03, 2.1, false, true);
+      addBox(buildingGroup, 4.7, 5.2, 0.22, stairWallMat, 8.92, 2.6, 0.82, true, true);
+
+      const stairSafeSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.1, 0.62),
+        new THREE.MeshBasicMaterial({ map: makeSignTexture("GÜVENLİ BÖLGE", "MERDİVEN DAİRESİ ↓", "#166534", "#ffffff", "#86efac") })
+      );
+      stairSafeSign.position.set(8.6, 3.25, 0.95);
+      buildingGroup.add(stairSafeSign);
+
+      addBox(buildingGroup, 4.7, 0.45, 0.16, stairWallMat, 8.92, 0.225, 3.36, true, true);
+      [1.0, 3.2].forEach((rz) => {
+        addBox(buildingGroup, 1.5, 0.06, 0.06, railMat, 7.35, FLOOR_Y + 0.92, rz, false);
+        const railSlope = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.065, 0.065), railMat);
+        railSlope.position.set(9.3, FLOOR_Y / 2 + 0.92, rz);
+        railSlope.rotation.z = -Math.atan2(FLOOR_Y, 2.4);
+        railSlope.castShadow = true;
+        buildingGroup.add(railSlope);
+        [7.1, 8.1, 9.3, 10.5].forEach((px) => {
+          const py = px <= 8.1 ? FLOOR_Y : px >= 10.5 ? 0 : FLOOR_Y * (1 - (px - 8.1) / 2.4);
+          addBox(buildingGroup, 0.05, 0.92, 0.05, railMat, px, py + 0.46, rz, false);
+        });
+      });
+
+      // Dış Çıkış Kapı Çerçevesi ve Sundurma
+      addBox(buildingGroup, 0.26, 2.6, 0.16, new THREE.MeshStandardMaterial({ color: 0x15803d }), 11.25, 1.3, 1.0, true);
+      addBox(buildingGroup, 0.26, 2.6, 0.16, new THREE.MeshStandardMaterial({ color: 0x15803d }), 11.25, 1.3, 3.2, true);
+      addBox(buildingGroup, 1.2, 0.14, 2.6, new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.5 }), 11.75, 2.62, 2.1, true);
+      const outerExitSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.9, 0.52),
+        new THREE.MeshBasicMaterial({ map: makeSignTexture("DIŞ ÇIKIŞ", "TOPLANMA ALANI →", "#15803d", "#ffffff", "#bbf7d0") })
+      );
+      outerExitSign.rotation.y = Math.PI / 2;
+      outerExitSign.position.set(12.36, 2.62, 2.1);
+      buildingGroup.add(outerExitSign);
+
+      // İç mekan bölge levhaları
       const windowLabel = new THREE.Mesh(
         new THREE.PlaneGeometry(1.55, 0.42),
-        new THREE.MeshBasicMaterial({ map: makeSignTexture("BALKON / CAM", "RİSKLİ BÖLGE", "#b45309", "#ffffff", "#fde68a") })
+        new THREE.MeshBasicMaterial({ map: makeSignTexture("BALKON / CAM", "DEPREMDE RİSKLİ", "#b45309", "#ffffff", "#fde68a") })
       );
       windowLabel.rotation.y = Math.PI / 2;
-      windowLabel.position.set(-5.96, 3.15, 0.4);
-      apartmentGroup.add(windowLabel);
+      windowLabel.position.set(-5.96, FLOOR_Y + 3.15, 0.4);
+      buildingGroup.add(windowLabel);
 
       const tableLabel = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.45, 0.36),
+        new THREE.PlaneGeometry(1.48, 0.36),
         new THREE.MeshBasicMaterial({ map: makeSignTexture("SAĞLAM MASA", "ÇÖK-KAPAN-TUTUN", "#166534", "#ffffff", "#86efac") })
       );
       tableLabel.rotation.x = -Math.PI / 2;
-      tableLabel.position.set(-1.4, 0.02, 2.32);
-      apartmentGroup.add(tableLabel);
+      tableLabel.position.set(-1.4, FLOOR_Y + 0.025, 2.34);
+      buildingGroup.add(tableLabel);
 
       /* ============================================================
-         7. PARÇACIK EFEKTLERİ (KIRIK CAM & ASANSÖR KIVILCIMI)
+         7. DIŞ ÇEVRE: BİNALAR, KALDIRIM, YOL, AĞAÇLAR, TOPLANMA ALANI
+         ============================================================ */
+      const envGroup = new THREE.Group();
+      scene.add(envGroup);
+
+      const groundPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(96, 96),
+        new THREE.MeshStandardMaterial({ color: 0xa7d397, roughness: 0.95 })
+      );
+      groundPlane.rotation.x = -Math.PI / 2;
+      groundPlane.position.set(4, -0.02, 4);
+      groundPlane.receiveShadow = true;
+      envGroup.add(groundPlane);
+
+      // Kaldırımlar ve Bordür
+      const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ec, roughness: 0.88 });
+      const curbMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
+      addBox(envGroup, 42, 0.1, 3.0, sidewalkMat, 4, 0.03, 6.1, false, true);
+      addBox(envGroup, 42, 0.12, 0.16, curbMat, 4, 0.04, 7.62, false, true);
+      addBox(envGroup, 6.0, 0.08, 7.5, sidewalkMat, 13.6, 0.02, 2.2, false, true);
+
+      // Asfalt Yol & Yol Çizgileri & Yaya Geçidi
+      const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.92 });
+      const laneMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+      addBox(envGroup, 56, 0.04, 5.8, asphaltMat, 4, 0.0, 10.6, false, true);
+      addBox(envGroup, 4.8, 0.04, 34, asphaltMat, -11.6, 0.0, 1.0, false, true);
+
+      for (let lx = -20; lx <= 28; lx += 3.2) {
+        addBox(envGroup, 1.6, 0.02, 0.16, laneMat, lx, 0.025, 10.6, false, false);
+      }
+      for (let lz = -13; lz <= 6; lz += 3.0) {
+        addBox(envGroup, 0.16, 0.02, 1.4, laneMat, -11.6, 0.025, lz, false, false);
+      }
+      for (let cz = 8.3; cz <= 12.9; cz += 0.72) {
+        addBox(envGroup, 2.2, 0.022, 0.38, laneMat, 14.5, 0.026, cz, false, false);
+      }
+
+      // AFET TOPLANMA ALANI
+      addBox(envGroup, 6.2, 0.06, 6.1, new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.9 }), 16.1, 0.02, 1.45, false, true);
+      addBox(envGroup, 5.6, 0.07, 5.5, new THREE.MeshStandardMaterial({ color: 0xdcfce7, roughness: 0.88 }), 16.1, 0.025, 1.45, false, true);
+
+      const assemblyRing = new THREE.Mesh(
+        new THREE.RingGeometry(1.15, 1.48, 36),
+        new THREE.MeshBasicMaterial({ color: 0x16a34a, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+      );
+      assemblyRing.rotation.x = -Math.PI / 2;
+      assemblyRing.position.set(15.6, 0.07, 2.0);
+      envGroup.add(assemblyRing);
+
+      const postMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.4 });
+      addBox(envGroup, 0.1, 3.1, 0.1, postMat, 16.4, 1.55, -0.55, true);
+      addBox(envGroup, 0.1, 3.1, 0.1, postMat, 18.0, 1.55, -0.55, true);
+      const assemblyBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(2.3, 0.95, 0.1),
+        [
+          new THREE.MeshStandardMaterial({ color: 0x15803d }),
+          new THREE.MeshStandardMaterial({ color: 0x15803d }),
+          new THREE.MeshStandardMaterial({ color: 0x15803d }),
+          new THREE.MeshStandardMaterial({ color: 0x15803d }),
+          new THREE.MeshBasicMaterial({ map: makeSignTexture("TOPLANMA ALANI", "GÜVENLİ AÇIK ALAN", "#15803d", "#ffffff", "#bbf7d0") }),
+          new THREE.MeshBasicMaterial({ map: makeSignTexture("TOPLANMA ALANI", "GÜVENLİ AÇIK ALAN", "#15803d", "#ffffff", "#bbf7d0") })
+        ]
+      );
+      assemblyBoard.position.set(17.2, 2.75, -0.55);
+      assemblyBoard.castShadow = true;
+      envGroup.add(assemblyBoard);
+
+      [[17.8, 1.6], [17.8, 3.2]].forEach(([bx, bz]) => {
+        addBox(envGroup, 0.48, 0.08, 1.2, woodWarmMat, bx, 0.48, bz, true);
+        addBox(envGroup, 0.08, 0.48, 0.1, postMat, bx, 0.24, bz - 0.45, false);
+        addBox(envGroup, 0.08, 0.48, 0.1, postMat, bx, 0.24, bz + 0.45, false);
+      });
+
+      // Komşu Yapılar
+      const neighborSpecs = [
+        { x: -18.5, z: -2.0, w: 6.2, h: 11.5, d: 7.4, color: "#f3e5d0", win: "#7dd3fc" },
+        { x: -18.2, z: 7.5, w: 5.8, h: 9.2, d: 6.8, color: "#e2e8f0", win: "#93c5fd" },
+        { x: -2.5, z: 18.2, w: 8.0, h: 10.5, d: 6.4, color: "#f5e6d8", win: "#7dd3fc" },
+        { x: 9.5, z: 18.5, w: 7.6, h: 12.2, d: 6.6, color: "#e5ecf4", win: "#93c5fd" },
+        { x: 23.0, z: 16.5, w: 6.8, h: 9.8, d: 6.8, color: "#f0e4d7", win: "#7dd3fc" }
+      ];
+      neighborSpecs.forEach((b) => {
+        const tex = makeBuildingFacadeTexture(b.color, b.win);
+        const sideMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 });
+        const roofMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.9 });
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w, b.h, b.d),
+          [sideMat, sideMat, roofMat, roofMat, sideMat, sideMat]
+        );
+        mesh.position.set(b.x, b.h / 2, b.z);
+        mesh.receiveShadow = true;
+        envGroup.add(mesh);
+
+        const roofDetail = new THREE.Group();
+        roofDetail.position.set(b.x, b.h, b.z);
+        addBox(roofDetail, b.w + 0.2, 0.28, b.d + 0.2, roofMat, 0, 0.14, 0, false, false);
+        addBox(roofDetail, 1.4, 0.7, 1.2, new THREE.MeshStandardMaterial({ color: 0x64748b }), 0.8, 0.45, 0, false, false);
+        envGroup.add(roofDetail);
+        lodGroups.push({ group: roofDetail, pos: new THREE.Vector3(b.x, b.h, b.z), maxDist: 44 });
+      });
+
+      // Ağaçlar
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7c5333, roughness: 0.9 });
+      const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.82 });
+      const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.85 });
+
+      function createTree(tx, tz, scale) {
+        const g = new THREE.Group();
+        g.position.set(tx, 0, tz);
+        const s = scale || 1;
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * s, 0.2 * s, 1.5 * s, 8), trunkMat);
+        trunk.position.y = 0.75 * s;
+        trunk.castShadow = true;
+        g.add(trunk);
+
+        const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95 * s, 1), leafMat1);
+        crown1.position.y = 2.0 * s;
+        crown1.castShadow = true;
+        g.add(crown1);
+
+        const subCrown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68 * s, 1), leafMat2);
+        subCrown.position.set(0.35 * s, 2.55 * s, 0.15 * s);
+        g.add(subCrown);
+        lodGroups.push({ group: subCrown, pos: new THREE.Vector3(tx, 2.5, tz), maxDist: 38 });
+        envGroup.add(g);
+      }
+
+      [
+        [-8.2, 5.8, 1.0], [-14.8, -5.8, 1.15], [-14.8, 2.2, 1.05],
+        [12.4, -2.2, 1.1], [19.8, -2.0, 1.15], [20.2, 3.8, 1.05],
+        [3.8, 14.3, 1.1], [14.8, 14.2, 1.0]
+      ].forEach(([x, z, s]) => createTree(x, z, s));
+
+      // Aydınlatma Direkleri
+      const lampLightMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
+      [-5.5, 2.2, 10.5, 18.8].forEach((lx) => {
+        const lamp = new THREE.Group();
+        lamp.position.set(lx, 0, 7.25);
+        addBox(lamp, 0.12, 3.8, 0.12, postMat, 0, 1.9, 0, true);
+        addBox(lamp, 0.1, 0.08, 0.85, postMat, 0, 3.76, 0.36, false);
+        const bulbHead = addBox(lamp, 0.28, 0.1, 0.42, lampLightMat, 0, 3.69, 0.68, false);
+        envGroup.add(lamp);
+        lodGroups.push({ group: bulbHead, pos: new THREE.Vector3(lx, 3.7, 7.25), maxDist: 36 });
+      });
+
+      /* ============================================================
+         8. PARÇACIK EFEKTLERİ (KIRIK CAM & ASANSÖR KIVILCIMI)
          ============================================================ */
       const activeParticles = [];
 
       function spawnGlassShards() {
         const shardMat = new THREE.MeshStandardMaterial({
-          color: 0xe0f2fe,
-          transparent: true,
-          opacity: 0.85,
-          roughness: 0.1,
-          metalness: 0.3
+          color: 0xe0f2fe, transparent: true, opacity: 0.88, roughness: 0.1, metalness: 0.3
         });
-        for (let i = 0; i < 24; i++) {
+        for (let i = 0; i < 28; i++) {
           const size = 0.06 + Math.random() * 0.09;
           const m = new THREE.Mesh(new THREE.OctahedronGeometry(size, 0), shardMat);
-          m.position.set(-5.85, 0.9 + Math.random() * 1.6, -1.0 + Math.random() * 2.8);
+          m.position.set(-5.85, FLOOR_Y + 0.8 + Math.random() * 1.7, -1.0 + Math.random() * 2.8);
           scene.add(m);
           activeParticles.push({
             mesh: m,
-            vel: new THREE.Vector3(1.1 + Math.random() * 1.8, 0.4 + Math.random() * 1.4, (Math.random() - 0.5) * 1.4),
-            life: 2.2 + Math.random() * 1.2,
-            gravity: 6.5
+            vel: new THREE.Vector3(1.2 + Math.random() * 1.9, 0.4 + Math.random() * 1.5, (Math.random() - 0.5) * 1.5),
+            life: 2.5 + Math.random() * 1.2,
+            gravity: 7.2,
+            floorY: FLOOR_Y + 0.04
           });
         }
       }
 
       function spawnElevatorSparks() {
         const sparkMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
-        for (let i = 0; i < 22; i++) {
+        for (let i = 0; i < 24; i++) {
           const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), sparkMat);
-          m.position.set(6.2, 2.25 + Math.random() * 0.3, -2.2 + (Math.random() - 0.5) * 0.9);
+          m.position.set(6.2, FLOOR_Y + 2.25 + Math.random() * 0.3, -2.2 + (Math.random() - 0.5) * 0.9);
           scene.add(m);
           activeParticles.push({
             mesh: m,
-            vel: new THREE.Vector3(-0.8 - Math.random() * 1.6, 0.5 + Math.random() * 1.2, (Math.random() - 0.5) * 1.4),
+            vel: new THREE.Vector3(-0.9 - Math.random() * 1.6, 0.5 + Math.random() * 1.2, (Math.random() - 0.5) * 1.4),
             life: 1.0 + Math.random() * 0.8,
-            gravity: 7.5
+            gravity: 7.8,
+            floorY: FLOOR_Y + 0.04
           });
         }
       }
 
       /* ============================================================
-         8. STİLİZE EKLEMLİ 3D KARAKTER (KAFA, GÖVDE, KOLLAR, BACAKLAR)
+         9. STİLİZE EKLEMLİ 3D KARAKTER
          ============================================================ */
       function createStylizedCharacter() {
         const root = new THREE.Group();
-
         const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.72 });
         const hairMat = new THREE.MeshStandardMaterial({ color: 0x2c221e, roughness: 0.85 });
         const jacketMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.68 });
@@ -1411,7 +1759,6 @@
         const hips = new THREE.Group();
         hips.position.y = 0.86;
         root.add(hips);
-
         const pelvisMesh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.16, 0.22), pantsMat);
         pelvisMesh.castShadow = true;
         hips.add(pelvisMesh);
@@ -1419,16 +1766,13 @@
         const torso = new THREE.Group();
         torso.position.y = 0.08;
         hips.add(torso);
-
         const chest = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.52, 0.24), jacketMat);
         chest.position.y = 0.26;
         chest.castShadow = true;
         torso.add(chest);
-
         const frontStripe = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 0.03), shirtMat);
         frontStripe.position.set(0, 0.25, 0.12);
         torso.add(frontStripe);
-
         const backpack = new THREE.Mesh(
           new THREE.BoxGeometry(0.3, 0.36, 0.14),
           new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.75 })
@@ -1440,16 +1784,13 @@
         const head = new THREE.Group();
         head.position.y = 0.56;
         torso.add(head);
-
         const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.1, 10), skinMat);
         neck.position.y = 0.04;
         head.add(neck);
-
         const skull = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.3, 0.28), skinMat);
         skull.position.y = 0.22;
         skull.castShadow = true;
         head.add(skull);
-
         const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.31), hairMat);
         hairTop.position.set(0, 0.36, -0.01);
         head.add(hairTop);
@@ -1463,7 +1804,6 @@
         const eyeR = eyeL.clone();
         eyeR.position.x = 0.065;
         head.add(eyeR);
-
         const nose = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.045, 0.04), skinMat);
         nose.position.set(0, 0.19, 0.155);
         head.add(nose);
@@ -1472,206 +1812,204 @@
           const shoulder = new THREE.Group();
           shoulder.position.set(side * 0.27, 0.47, 0);
           torso.add(shoulder);
-
           const upperArm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.28, 0.12), jacketMat);
           upperArm.position.y = -0.13;
           upperArm.castShadow = true;
           shoulder.add(upperArm);
-
           const elbow = new THREE.Group();
           elbow.position.y = -0.27;
           shoulder.add(elbow);
-
           const foreArm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.26, 0.1), skinMat);
           foreArm.position.y = -0.12;
           foreArm.castShadow = true;
           elbow.add(foreArm);
-
           const hand = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.095, 0.095), skinMat);
           hand.position.y = -0.27;
           elbow.add(hand);
-
           return { shoulder, elbow };
         }
-
-        const leftArm = makeArm(-1);
-        const rightArm = makeArm(1);
 
         function makeLeg(side) {
           const hip = new THREE.Group();
           hip.position.set(side * 0.11, -0.06, 0);
           hips.add(hip);
-
           const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.4, 0.15), pantsMat);
           thigh.position.y = -0.2;
           thigh.castShadow = true;
           hip.add(thigh);
-
           const knee = new THREE.Group();
           knee.position.y = -0.4;
           hip.add(knee);
-
           const shin = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.36, 0.135), pantsMat);
           shin.position.y = -0.18;
           shin.castShadow = true;
           knee.add(shin);
-
           const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.23), shoeMat);
           shoe.position.set(0, -0.37, 0.04);
           shoe.castShadow = true;
           knee.add(shoe);
-
           return { hip, knee };
         }
 
-        const leftLeg = makeLeg(-1);
-        const rightLeg = makeLeg(1);
+        const leftArm = makeArm(-1), rightArm = makeArm(1);
+        const leftLeg = makeLeg(-1), rightLeg = makeLeg(1);
 
         const shadowDisc = new THREE.Mesh(
           new THREE.CircleGeometry(0.32, 18),
-          new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.18 })
+          new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.2 })
         );
         shadowDisc.rotation.x = -Math.PI / 2;
-        shadowDisc.position.y = 0.012;
+        shadowDisc.position.y = 0.018;
         root.add(shadowDisc);
 
         return { root, hips, torso, head, leftArm, rightArm, leftLeg, rightLeg };
       }
 
       const character = createStylizedCharacter();
-      character.root.position.set(0.6, 0, -0.4);
+      character.root.position.set(0.6, FLOOR_Y, -0.4);
       scene.add(character.root);
 
       /* ============================================================
-         9. KATI ÇARPIŞMA / SINIR KONTROLÜ (DUVARLAR + MOBİLYALAR)
+         10. KAYDIRMALI (SLIDING) KAPSÜL ÇARPIŞMA & TAKILMA ÇÖZÜMÜ
          ============================================================ */
-      const CHAR_RADIUS = 0.34;
-      const WORLD_BOUNDS = { minX: -5.65, maxX: 6.1, minZ: -4.15, maxZ: 4.15 };
+      const CHAR_RADIUS = 0.33;
 
-      const staticColliders = [
-        { name: "wall_mid_north", minX: 3.36, maxX: 3.64, minZ: -4.6, maxZ: -0.92 },
-        { name: "wall_mid_south", minX: 3.36, maxX: 3.64, minZ: 0.92, maxZ: 4.6 },
-        { name: "tv_unit", minX: -4.0, maxX: -1.6, minZ: -4.45, maxZ: -3.62 },
-        { name: "bookshelf", minX: 0.42, maxX: 2.18, minZ: -4.45, maxZ: -3.72 },
-        { name: "sofa", minX: -5.6, maxX: -4.48, minZ: -3.88, maxZ: -1.82 },
-        { name: "table", minX: -2.55, maxX: -0.25, minZ: 0.45, maxZ: 2.0, bypassWhenCrouching: true }
-      ];
-
-      function isBlocked(x, z, ignoreTable) {
-        if (x < WORLD_BOUNDS.minX || x > WORLD_BOUNDS.maxX || z < WORLD_BOUNDS.minZ || z > WORLD_BOUNDS.maxZ) {
-          return true;
+      function getGroundHeight(x, z) {
+        if (x <= 6.58 && z >= -4.55 && z <= 4.55) return FLOOR_Y;
+        if (x > 6.58 && x <= 11.2 && z >= 0.85 && z <= 3.35) {
+          if (x <= 8.1) return FLOOR_Y;
+          if (x >= 10.5) return 0.0;
+          return FLOOR_Y * (1 - (x - 8.1) / 2.4);
         }
-        for (let i = 0; i < staticColliders.length; i++) {
-          const c = staticColliders[i];
-          if (ignoreTable && c.bypassWhenCrouching) continue;
-          if (
-            x + CHAR_RADIUS > c.minX &&
-            x - CHAR_RADIUS < c.maxX &&
-            z + CHAR_RADIUS > c.minZ &&
-            z - CHAR_RADIUS < c.maxZ
-          ) {
-            return true;
-          }
-        }
-        return false;
+        return 0.0;
       }
 
-      function moveWithCollision(dx, dz, ignoreTable) {
-        const pos = character.root.position;
-        const nextX = pos.x + dx;
-        if (!isBlocked(nextX, pos.z, ignoreTable)) pos.x = nextX;
-        const nextZ = pos.z + dz;
-        if (!isBlocked(pos.x, nextZ, ignoreTable)) pos.z = nextZ;
-        pos.x = Math.max(WORLD_BOUNDS.minX, Math.min(WORLD_BOUNDS.maxX, pos.x));
-        pos.z = Math.max(WORLD_BOUNDS.minZ, Math.min(WORLD_BOUNDS.maxZ, pos.z));
+      function getCurrentZoneName(x, z) {
+        if (x < 3.5 && z >= -4.6 && z <= 4.6) return "İç Mekân: Salon";
+        if (x >= 3.5 && x <= 6.6 && z >= -4.6 && z <= 4.6) return "İç Mekân: Apartman Holü";
+        if (x > 6.6 && x <= 11.2 && z >= 0.85 && z <= 3.35) return "Güvenli Bölge: Merdiven Dairesi";
+        if (x >= 13.0 && x <= 19.2 && z >= -1.6 && z <= 4.5) return "Dış Çevre: Toplanma Alanı";
+        return "Dış Çevre: Sokak & Kaldırım";
+      }
+
+      const colliders = [
+        { name: "wall_west", minX: -6.28, maxX: -5.98, minZ: -4.78, maxZ: 4.78 },
+        { name: "wall_north", minX: -6.28, maxX: 6.72, minZ: -4.78, maxZ: -4.48 },
+        { name: "wall_front", minX: -6.28, maxX: 6.72, minZ: 4.48, maxZ: 4.78 },
+        { name: "wall_mid_n", minX: 3.38, maxX: 3.62, minZ: -4.6, maxZ: -0.94 },
+        { name: "wall_mid_s", minX: 3.38, maxX: 3.62, minZ: 0.94, maxZ: 4.6 },
+        { name: "wall_east_n", minX: 6.44, maxX: 6.72, minZ: -4.6, maxZ: 1.38 },
+        { name: "wall_east_s", minX: 6.44, maxX: 6.72, minZ: 2.82, maxZ: 4.6 },
+        { name: "stair_north", minX: 6.5, maxX: 11.3, minZ: 0.65, maxZ: 0.98 },
+        { name: "stair_south", minX: 6.5, maxX: 11.3, minZ: 3.22, maxZ: 3.52 },
+        { name: "table", minX: -2.52, maxX: -0.28, minZ: 0.62, maxZ: 1.98, isTable: true },
+        { name: "chair_l", minX: -2.2, maxX: -1.7, minZ: 0.22, maxZ: 0.65, isTable: true },
+        { name: "chair_r", minX: -1.1, maxX: -0.6, minZ: 0.22, maxZ: 0.65, isTable: true },
+        { name: "cabinet", minX: -5.88, maxX: -4.62, minZ: 3.12, maxZ: 4.12 },
+        { name: "tv_unit", minX: -3.98, maxX: -1.62, minZ: -4.45, maxZ: -3.68 },
+        { name: "bookshelf", minX: 0.42, maxX: 2.08, minZ: -4.45, maxZ: -3.76 },
+        { name: "sofa", minX: -5.62, maxX: -4.48, minZ: -3.86, maxZ: -1.84 },
+        { name: "sign_post", minX: 16.2, maxX: 18.2, minZ: -0.75, maxZ: -0.35 },
+        { name: "bench_1", minX: 17.52, maxX: 18.08, minZ: 0.98, maxZ: 2.22 },
+        { name: "bench_2", minX: 17.52, maxX: 18.08, minZ: 2.58, maxZ: 3.82 }
+      ];
+
+      function isInsideTableFootprint(x, z) {
+        return x + CHAR_RADIUS > -2.52 && x - CHAR_RADIUS < -0.28 && z + CHAR_RADIUS > 0.22 && z - CHAR_RADIUS < 1.98;
+      }
+
+      function resolveSlidingCollisions(pos, ignoreTable) {
+        for (let iter = 0; iter < 3; iter++) {
+          for (let i = 0; i < colliders.length; i++) {
+            const c = colliders[i];
+            if (ignoreTable && c.isTable) continue;
+            const closestX = Math.max(c.minX, Math.min(pos.x, c.maxX));
+            const closestZ = Math.max(c.minZ, Math.min(pos.z, c.maxZ));
+            const dx = pos.x - closestX;
+            const dz = pos.z - closestZ;
+            const distSq = dx * dx + dz * dz;
+
+            if (distSq < CHAR_RADIUS * CHAR_RADIUS) {
+              if (distSq > 1e-8) {
+                const dist = Math.sqrt(distSq);
+                const push = CHAR_RADIUS - dist;
+                pos.x += (dx / dist) * push;
+                pos.z += (dz / dist) * push;
+              } else {
+                const dl = Math.abs(pos.x - c.minX);
+                const dr = Math.abs(c.maxX - pos.x);
+                const dt = Math.abs(pos.z - c.minZ);
+                const db = Math.abs(c.maxZ - pos.z);
+                const m = Math.min(dl, dr, dt, db);
+                if (m === dl) pos.x = c.minX - CHAR_RADIUS;
+                else if (m === dr) pos.x = c.maxX + CHAR_RADIUS;
+                else if (m === dt) pos.z = c.minZ - CHAR_RADIUS;
+                else pos.z = c.maxZ + CHAR_RADIUS;
+              }
+            }
+          }
+          pos.x = Math.max(-5.65, Math.min(19.0, pos.x));
+          pos.z = Math.max(-4.12, Math.min(9.6, pos.z));
+        }
+      }
+
+      function computeAvoidanceForce(pos, ignoreTable) {
+        let fx = 0, fz = 0;
+        const margin = CHAR_RADIUS + 0.26;
+        for (let i = 0; i < colliders.length; i++) {
+          const c = colliders[i];
+          if (ignoreTable && c.isTable) continue;
+          const cx = Math.max(c.minX, Math.min(pos.x, c.maxX));
+          const cz = Math.max(c.minZ, Math.min(pos.z, c.maxZ));
+          const dx = pos.x - cx;
+          const dz = pos.z - cz;
+          const dist = Math.hypot(dx, dz);
+          if (dist > 0.001 && dist < margin) {
+            const strength = (margin - dist) / margin;
+            fx += (dx / dist) * strength * 0.85;
+            fz += (dz / dist) * strength * 0.85;
+          }
+        }
+        return { fx, fz };
       }
 
       /* ============================================================
-         10. OYUN DURUMU, PROFİL HAFIZASI & UYARLAMALI SENARYOLAR
+         11. OYUN DURUMU, ŞİDDET MODLARI & METRİK SİSTEMİ
          ============================================================ */
-      const STORAGE_PROFILE = "deprem_sim_profile_v1";
-      const STORAGE_AI_CFG = "deprem_sim_ai_cfg_v1";
+      const SEVERITY_MODES = {
+        light: { label: "Hafif Deprem", magnitude: 4.8, duration: 10, intensity: 0.48, flicker: false, aftershockMag: 4.1 },
+        moderate: { label: "Orta Deprem", magnitude: 6.3, duration: 14, intensity: 1.0, flicker: false, aftershockMag: 5.2 },
+        destructive: { label: "Yıkıcı Deprem", magnitude: 7.4, duration: 17, intensity: 1.42, flicker: true, aftershockMag: 6.0 }
+      };
 
-      function loadProfile() {
+      const GLASS_BREAK_SEISMIC_THRESHOLD = 0.55;
+      const STORAGE_HISTORY = "deprem_sim_v2_history";
+      const STORAGE_AI_CFG = "deprem_sim_v2_ai_cfg";
+
+      const history = (() => {
         try {
-          const raw = localStorage.getItem(STORAGE_PROFILE);
+          const raw = localStorage.getItem(STORAGE_HISTORY);
           if (raw) return JSON.parse(raw);
         } catch (e) {}
-        return {
-          attempts: 1,
-          elevatorErrors: 0,
-          windowErrors: 0,
-          prematureExitErrors: 0,
-          slowReactions: 0,
-          cleanWins: 0,
-          lastScore: 100,
-          scenarioKey: "standard"
-        };
+        return { attempts: 1, elevatorErrors: 0, windowErrors: 0, completedRuns: 0 };
+      })();
+
+      function saveHistory() {
+        try { localStorage.setItem(STORAGE_HISTORY, JSON.stringify(history)); } catch (e) {}
       }
-
-      function saveProfile() {
-        try {
-          localStorage.setItem(STORAGE_PROFILE, JSON.stringify(profile));
-        } catch (e) {}
-      }
-
-      const profile = loadProfile();
-
-      const SCENARIOS = {
-        standard: {
-          title: "Standart Deprem",
-          magnitude: 6.2,
-          duration: 14,
-          intensity: 1.0,
-          flickerLights: false,
-          aftershock: false,
-          note: "Standart büyüklükte (6.2 Mw) ilk tatbikat. Önce masa altında Çök-Kapan-Tutun yapın."
-        },
-        elevator_critical: {
-          title: "Elektrik Kesintili Deprem",
-          magnitude: 6.6,
-          duration: 15,
-          intensity: 1.22,
-          flickerLights: true,
-          aftershock: false,
-          note: "Asansör hatanız nedeniyle yeni senaryo: Elektrik kesintili güçlü sarsıntı! Asansör kabini tamamen arıza riskinde."
-        },
-        window_hazard: {
-          title: "Yüksek Yatay Salınım",
-          magnitude: 6.5,
-          duration: 15,
-          intensity: 1.18,
-          flickerLights: false,
-          aftershock: false,
-          note: "Cam/balkon hatanız nedeniyle yeni senaryo: Şiddetli yatay salınım! Pencere ve balkon bölgesi kritik kırılma riskinde."
-        },
-        speed_drill: {
-          title: "Hızlı Refleks Tatbikatı",
-          magnitude: 6.4,
-          duration: 12,
-          intensity: 1.15,
-          flickerLights: false,
-          aftershock: false,
-          note: "Tepki sürenizi geliştirmek için kısa ve ani sarsıntı! 4 saniye içinde Çök-Kapan-Tutun pozisyonuna geçin."
-        },
-        aftershock_pro: {
-          title: "Artçılı İleri Tatbikat",
-          magnitude: 6.8,
-          duration: 13,
-          intensity: 1.28,
-          flickerLights: true,
-          aftershock: true,
-          note: "Önceki yüksek skorunuz nedeniyle ileri senaryo: Ana sarsıntı sonrası kısa bir artçı sarsıntı riskine karşı tetikte olun!"
-        }
-      };
 
       const state = {
         phase: "idle",
-        score: 100,
+        riskScore: 0,
         quakeElapsed: 0,
+        totalSessionSec: 0,
         quakeDuration: 14,
-        quakeStrength: 0,
+        seismicIntensity: 0,
         reactionTime: null,
+        evacTime: null,
+        standingExposureSec: 0,
+        standingWarned: false,
+        stepsDone: { 1: false, 2: false, 3: false, 4: false },
         isCrouching: false,
         isUnderTable: false,
         postureBlend: 0,
@@ -1679,276 +2017,303 @@
         facingAngle: 0,
         waypoints: [],
         pendingAction: null,
-        errorsThisRun: [],
-        elevatorOpenProgress: 0,
+        errors: [],
+        strengths: [],
+        eventLog: [],
         elevatorFault: false,
-        windowCracked: false,
-        exitDoorOpenProgress: 0,
-        aftershockTriggered: false,
-        aftershockTimer: 0
+        elevatorOpenProgress: 0,
+        fireDoorOpenProgress: 0,
+        windowBroken: false,
+        aftershockDone: false,
+        aftershockWaitTimer: 0,
+        stuckTimer: 0,
+        lastCheckPos: new THREE.Vector3(0.6, FLOOR_Y, -0.4),
+        cameraZone: "interior",
+        manualCamOverride: false,
+        activeInteraction: null
       };
 
       const ui = {
-        scoreVal: document.getElementById("score-val"),
-        scoreBar: document.getElementById("score-bar"),
+        riskVal: document.getElementById("risk-val"),
+        riskBar: document.getElementById("risk-bar"),
         quakeStatus: document.getElementById("quake-status"),
-        scenarioName: document.getElementById("scenario-name"),
-        timerBadge: document.getElementById("timer-badge"),
+        severitySelect: document.getElementById("severity-select"),
+        chkAftershock: document.getElementById("chk-aftershock"),
+        btnStartQuake: document.getElementById("btnStartQuake"),
+        zonePill: document.getElementById("zone-pill"),
         alertBanner: document.getElementById("alert-banner"),
+        interactToast: document.getElementById("interact-toast"),
+        interactText: document.getElementById("interact-text"),
         aiRiskCard: document.getElementById("ai-risk-card"),
         aiRiskLabel: document.getElementById("ai-risk-label"),
         aiRiskLevel: document.getElementById("ai-risk-level"),
         aiMessage: document.getElementById("ai-message"),
-        aiNextBox: document.getElementById("ai-next-box"),
-        aiLog: document.getElementById("ai-log"),
         aiModeBadge: document.getElementById("ai-mode-badge"),
+        aiLog: document.getElementById("ai-log"),
         metricReaction: document.getElementById("metric-reaction"),
-        metricErrors: document.getElementById("metric-errors"),
-        metricAttempts: document.getElementById("metric-attempts"),
-        btnStartQuake: document.getElementById("btnStartQuake")
+        metricEvac: document.getElementById("metric-evac"),
+        metricStatus: document.getElementById("metric-status"),
+        summaryCard: document.getElementById("summary-card"),
+        sumCritical: document.getElementById("sum-critical"),
+        sumStrength: document.getElementById("sum-strength"),
+        sumNext: document.getElementById("sum-next"),
+        fpsSub: document.getElementById("fps-sub"),
+        steps: {
+          1: document.getElementById("step-1"),
+          2: document.getElementById("step-2"),
+          3: document.getElementById("step-3"),
+          4: document.getElementById("step-4")
+        }
       };
 
-      let alertTimer = null;
-      function showBanner(text, type) {
-        ui.alertBanner.textContent = text;
-        ui.alertBanner.className = "visible " + (type || "info");
-        if (alertTimer) clearTimeout(alertTimer);
-        alertTimer = setTimeout(() => {
-          ui.alertBanner.classList.remove("visible");
-        }, 4200);
+      function getMode() {
+        return SEVERITY_MODES[ui.severitySelect.value] || SEVERITY_MODES.moderate;
       }
 
-      function addAILog(text, kind) {
+      let bannerTimer = null;
+      function showBanner(msg, type) {
+        ui.alertBanner.textContent = msg;
+        ui.alertBanner.className = "visible " + (type || "info");
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => ui.alertBanner.classList.remove("visible"), 4300);
+      }
+
+      function addLog(msg, kind) {
+        const t = state.totalSessionSec > 0 ? `[${state.totalSessionSec.toFixed(1)}s] ` : "";
+        state.eventLog.push({ timeSec: Number(state.totalSessionSec.toFixed(1)), message: msg, kind: kind || "info" });
         const div = document.createElement("div");
         div.className = "ai-log-item" + (kind ? " " + kind : "");
-        const stamp = state.phase === "quaking" ? `[${state.quakeElapsed.toFixed(1)}s] ` : "";
-        div.textContent = stamp + text;
+        div.textContent = t + msg;
         ui.aiLog.prepend(div);
-        while (ui.aiLog.children.length > 14) ui.aiLog.removeChild(ui.aiLog.lastChild);
+        while (ui.aiLog.children.length > 16) ui.aiLog.removeChild(ui.aiLog.lastChild);
       }
 
-      function adjustScore(delta) {
-        state.score = Math.max(0, Math.min(100, Math.round(state.score + delta)));
-        ui.scoreVal.textContent = state.score;
-        ui.scoreBar.style.width = state.score + "%";
+      function addRisk(delta, reason) {
+        state.riskScore = Math.max(0, Math.min(100, Math.round(state.riskScore + delta)));
+        ui.riskVal.textContent = `${state.riskScore} / 100`;
+        ui.riskBar.style.width = `${state.riskScore}%`;
         let color = "#16a34a";
-        if (state.score < 50) color = "#dc2626";
-        else if (state.score < 80) color = "#d97706";
-        ui.scoreVal.style.color = color;
-        ui.scoreBar.style.background = color;
+        if (state.riskScore >= 60) color = "#dc2626";
+        else if (state.riskScore >= 25) color = "#d97706";
+        ui.riskVal.style.color = color;
+        ui.riskBar.style.background = color;
+        if (reason) {
+          const sign = delta > 0 ? `+${delta}` : `${delta}`;
+          addLog(`Risk Puanı (${sign}): ${reason}`, delta > 0 ? "err" : "ok");
+        }
       }
 
-      function getCurrentScenario() {
-        return SCENARIOS[profile.scenarioKey] || SCENARIOS.standard;
+      function updateEvacChecklist() {
+        for (let i = 1; i <= 4; i++) {
+          const el = ui.steps[i];
+          el.classList.remove("active", "done");
+          if (state.stepsDone[i]) el.classList.add("done");
+          else if (i === 1 || state.stepsDone[i - 1]) el.classList.add("active");
+        }
       }
 
-      function updateScenarioHeader() {
-        const sc = getCurrentScenario();
-        ui.scenarioName.textContent = `Tur #${profile.attempts} • ${sc.title}`;
-        ui.metricAttempts.textContent = profile.attempts;
-        ui.metricErrors.textContent = state.errorsThisRun.length;
-        ui.metricReaction.textContent = state.reactionTime !== null ? state.reactionTime.toFixed(1) + "s" : "—";
-        ui.aiNextBox.innerHTML = `<b>Aktif Senaryo (${sc.magnitude.toFixed(1)} Mw):</b> ${sc.note}`;
+      function updateMetricsUI() {
+        ui.metricReaction.textContent = state.reactionTime !== null ? `${state.reactionTime.toFixed(1)}s` : "—";
+        ui.metricEvac.textContent = state.evacTime !== null ? `${state.evacTime.toFixed(1)}s` : (state.totalSessionSec > 0 ? `${state.totalSessionSec.toFixed(0)}s` : "—");
+        const statusText =
+          state.phase === "completed"
+            ? (state.riskScore <= 20 ? "Başarılı" : state.riskScore <= 50 ? "Kısmi" : "Riskli")
+            : `Tur #${history.attempts}`;
+        ui.metricStatus.textContent = statusText;
       }
 
       /* ============================================================
-         11. YEREL KURAL TABANLI AI + İSTEĞE BAĞLI ÇEVRİMİÇİ API MOTORU
+         12. BAĞLAMSAL TÜRKÇE AI KOÇ, ÖZET KARTI & RAPOR KOPYALAMA
          ============================================================ */
-      function computeLocalAIAnalysis(triggerEvent) {
-        let riskLevel = "Düşük Risk";
-        let cardClass = "low";
-        let title = "GÜVENLİ DAVRANIŞ ANALİZİ";
-        const tips = [];
-
-        const hasElev = state.errorsThisRun.includes("elevator");
-        const hasWin = state.errorsThisRun.includes("window");
-        const hasEarlyExit = state.errorsThisRun.includes("early_exit");
-
-        if (triggerEvent === "elevator") {
-          cardClass = "high";
-          riskLevel = "Kritik Risk";
-          title = profile.elevatorErrors >= 2 ? "KRİTİK TEKRAR UYARISI!" : "ASANSÖR RİSK ANALİZİ";
-          if (profile.elevatorErrors >= 2) {
-            tips.push(
-              `Asansöre yönelme hatasını <b>${profile.elevatorErrors}. kez</b> tekrarladınız! Depremde elektrik kesintisi ve ray kayması nedeniyle mahsur kalma ihtimali çok yüksektir.`
-            );
-            tips.push("<b>Sonraki Senaryo Uyarlaması:</b> Elektrik kesintili güçlü sarsıntı modu aktif edildi.");
-          } else {
-            tips.push(
-              "Deprem sırasında asansör elektrik kesintisi ve mekanik sıkışma nedeniyle en tehlikeli alanlardan biridir. Hemen sağlam masanın altına geçip <b>Çök-Kapan-Tutun</b> yapın."
-            );
-          }
-        } else if (triggerEvent === "window") {
-          cardClass = "high";
-          riskLevel = "Yüksek Risk";
-          title = profile.windowErrors >= 2 ? "TEKRARLAYAN CAM/BALKON HATASI" : "CAM & BALKON RİSK ANALİZİ";
-          tips.push(
-            "Pencere camları sarsıntıda patlayarak ciddi kesilmelere yol açabilir; balkonlar ise yapının en zayıf konsol bölümleridir. Camlardan uzaklaşıp sağlam masa altına geçin."
-          );
-          if (profile.windowErrors >= 2) {
-            tips.push("<b>Sonraki Senaryo Uyarlaması:</b> Yatay salınım ve cam kırılma riski artırıldı.");
-          }
-        } else if (triggerEvent === "early_exit") {
-          cardClass = "medium";
-          riskLevel = "Orta-Yüksek Risk";
-          title = "ERKEN TAHLİYE UYARISI";
-          tips.push(
-            "Sarsıntı devam ederken kapı ve merdivenlere koşmak düşen sıva, eşya ve denge kaybı nedeniyle tehlikelidir. Önce <b>Çök-Kapan-Tutun</b> yapın, sarsıntı durunca çıkın."
-          );
-        } else if (triggerEvent === "drop_cover") {
-          cardClass = "low";
-          riskLevel = "Güvenli Bölge";
-          title = "DOĞRU REFLEKS!";
-          if (state.reactionTime !== null) {
-            const speedNote =
-              state.reactionTime <= 3.5
-                ? `Harika hız (${state.reactionTime.toFixed(1)} sn)!`
-                : state.reactionTime <= 6.5
-                  ? `İyi tepki (${state.reactionTime.toFixed(1)} sn), daha da hızlandırabilirsiniz.`
-                  : `Tepki süresi biraz yavaş (${state.reactionTime.toFixed(1)} sn). İlk sarsıntıda gecikmeden çökün.`;
-            tips.push(`${speedNote} Sağlam masa altında başınızı ve boynunuzu koruyarak düşen objelerden güvendesiniz. Sarsıntı bitene kadar pozisyonunuzu koruyun.`);
-          } else {
-            tips.push("Doğru pozisyon! Deprem başladığında sağlam masa altında baş-boyun koruması hayati önem taşır.");
-          }
-        } else if (triggerEvent === "summary" || triggerEvent === "evacuated") {
-          if (state.score >= 85 && state.errorsThisRun.length === 0) {
-            cardClass = "low";
-            riskLevel = "Mükemmel Hazırlık";
-            title = "TATBİKAT SONUÇ RAPORU";
-            tips.push(
-              `Tebrikler! <b>${state.score}/100</b> skorla güvenli prosedürü tamamladınız.` +
-                (state.reactionTime !== null ? ` Tepki süreniz: <b>${state.reactionTime.toFixed(1)} sn</b>.` : "")
-            );
-          } else if (state.score >= 55) {
-            cardClass = "medium";
-            riskLevel = "Geliştirilebilir";
-            title = "TATBİKAT SONUÇ RAPORU";
-            tips.push(
-              `Tatbikat <b>${state.score}/100</b> skorla tamamlandı. ` +
-                (hasEarlyExit ? "Sarsıntı bitmeden çıkışa yönelmeyin. " : "") +
-                (hasWin ? "Pencere/balkon hattından uzak durun. " : "") +
-                (hasElev ? "Asansörü asla kullanmayın. " : "")
-            );
-          } else {
-            cardClass = "high";
-            riskLevel = "Yüksek Risk";
-            title = "KRİTİK TATBİKAT RAPORU";
-            tips.push(
-              `Skorunuz <b>${state.score}/100</b>. Sarsıntı anında panikle riskli alanlara yöneldiniz. Yeni turda doğrudan sağlam masa altına geçip Çök-Kapan-Tutun uygulayın.`
-            );
-          }
-        } else {
-          if (state.errorsThisRun.length > 0 || state.score < 70) {
-            cardClass = "medium";
-            riskLevel = "Orta Risk";
-            title = "CANLI RİSK DEĞERLENDİRMESİ";
-            tips.push(`Şu ana kadar ${state.errorsThisRun.length} riskli karar tespit edildi. Sağlam masa altında kalarak güvenli tahliyeyi bekleyin.`);
-          } else {
-            tips.push("Sahne sakin. Depremi başlattığınızda 4 saniye içinde sağlam masa altına girip başınızı koruyun, sarsıntı bitince merdivenle çıkın.");
-          }
-        }
-
+      function setAICoach(title, level, cardClass, htmlMessage) {
         ui.aiRiskCard.className = "risk-card " + cardClass;
         ui.aiRiskLabel.textContent = title;
-        ui.aiRiskLevel.textContent = riskLevel;
-        ui.aiMessage.innerHTML = tips.join(" ");
-        updateScenarioHeader();
+        ui.aiRiskLevel.textContent = level;
+        ui.aiMessage.innerHTML = htmlMessage;
       }
 
-      function planNextScenarioAdaptation() {
-        const sc = getCurrentScenario();
-        let nextKey = "standard";
-        let reason = "";
+      function recordError(code, label, severityWeight) {
+        if (!state.errors.find((e) => e.code === code)) {
+          state.errors.push({ code, label, weight: severityWeight });
+        }
+      }
 
-        if (state.errorsThisRun.includes("elevator") || profile.elevatorErrors >= 2) {
-          nextKey = "elevator_critical";
-          reason = "Asansör kullanım riski tespit edildi → Sonraki turda elektrik kesintili güçlü sarsıntı uygulanacak.";
-        } else if (state.errorsThisRun.includes("window")) {
-          nextKey = "window_hazard";
-          reason = "Cam/balkon riski tespit edildi → Sonraki turda yatay salınım şiddeti artırılacak.";
-        } else if (state.reactionTime === null || state.reactionTime > 5.0) {
-          nextKey = "speed_drill";
-          reason = "Tepki süresi 5 saniyenin üzerinde → Sonraki turda Hızlı Refleks Tatbikatı açılacak.";
-        } else if (state.score >= 90 && state.errorsThisRun.length === 0) {
-          nextKey = "aftershock_pro";
-          reason = "Yüksek başarı → Sonraki turda Artçılı İleri Tatbikat kilidi açıldı!";
+      function recordStrength(text) {
+        if (!state.strengths.includes(text)) state.strengths.push(text);
+      }
+
+      function buildSummaryData() {
+        const sortedErrs = [...state.errors].sort((a, b) => b.weight - a.weight);
+        const critical = sortedErrs.length
+          ? sortedErrs[0].label
+          : "Kritik hata yapılmadı; tahliye zinciri doğru uygulandı.";
+        const strength = state.strengths.length
+          ? state.strengths[0]
+          : "Senaryoyu dikkatle inceleyip temel adımları denediniz.";
+
+        let recommendation = "";
+        if (sortedErrs.some((e) => e.code === "elevator")) {
+          recommendation = "Sonraki denemede koridorda doğrudan yeşil 'Merdiven Dairesi' yönlendirme levhasını izleyin ve asansörden uzak durun.";
+        } else if (sortedErrs.some((e) => e.code === "window")) {
+          recommendation = "Sarsıntı başladığında pencere ve balkon hattından derhal uzaklaşıp sağlam masanın altına geçmeyi hedefleyin.";
+        } else if (sortedErrs.some((e) => e.code === "standing" || e.code === "early_exit")) {
+          recommendation = "İlk 4 saniye içinde Çök-Kapan-Tutun yapın ve artçı dalga dahil sarsıntı tamamen bitene kadar çıkışa koşmayın.";
         } else {
-          nextKey = "standard";
-          reason = `Mevcut "${sc.title}" senaryosu tekrar öneriliyor.`;
+          recommendation = "Harika performans! Refleksinizi test etmek için 'Yıkıcı Deprem + Artçı Dalga' modunda yeni bir tatbikat deneyin.";
         }
 
-        profile.scenarioKey = nextKey;
-        profile.lastScore = state.score;
-        saveProfile();
-        ui.aiNextBox.innerHTML = `<b>Sonraki Deneme Uyarlaması:</b> ${reason}`;
+        const successStatus =
+          state.phase !== "completed"
+            ? "Devam Ediyor"
+            : state.riskScore <= 20
+              ? "Başarılı"
+              : state.riskScore <= 55
+                ? "Kısmen Başarılı"
+                : "Yüksek Riskli";
+
+        return { critical, strength, recommendation, successStatus };
       }
 
-      async function requestOptionalOnlineAI() {
+      function renderSummaryCard() {
+        const s = buildSummaryData();
+        ui.sumCritical.innerHTML = `<b>En Kritik Hata:</b> ${s.critical}`;
+        ui.sumStrength.innerHTML = `<b>Güçlü Yan:</b> ${s.strength}`;
+        ui.sumNext.innerHTML = `<b>Tekrar Deneme Önerisi:</b> ${s.recommendation}`;
+        ui.summaryCard.classList.add("visible");
+      }
+
+      function generateReportPayload() {
+        const s = buildSummaryData();
+        const mode = getMode();
+        return {
+          simülasyon: "3D Deprem Güvenliği ve Tahliye Simülasyonu",
+          tarih: new Date().toISOString(),
+          tur: history.attempts,
+          senaryo: `${mode.label} (${mode.magnitude} Mw)`,
+          artçıDalga: ui.chkAftershock.checked,
+          başarıDurumu: s.successStatus,
+          riskPuanı: state.riskScore,
+          tepkiSüresiSn: state.reactionTime !== null ? Number(state.reactionTime.toFixed(2)) : null,
+          toplamTahliyeSüresiSn: state.evacTime !== null ? Number(state.evacTime.toFixed(2)) : Number(state.totalSessionSec.toFixed(2)),
+          tamamlananAdımlar: {
+            çökKapanTutun: state.stepsDone[1],
+            asansörsüzÇıkışHattı: state.stepsDone[2],
+            merdivenDairesi: state.stepsDone[3],
+            toplanmaAlanı: state.stepsDone[4]
+          },
+          enKritikHata: s.critical,
+          güçlüYan: s.strength,
+          tekrarÖnerisi: s.recommendation,
+          olayKaydı: state.eventLog
+        };
+      }
+
+      function copyTextSafe(text, label) {
+        const finish = () => {
+          showBanner(`${label} panoya kopyalandı!`, "safe");
+          addLog(`${label} panoya kopyalandı.`, "ok");
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(finish).catch(() => fallbackCopy(text, finish));
+        } else {
+          fallbackCopy(text, finish);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        if (cb) cb();
+      }
+
+      async function requestOptionalOnlineSummary() {
+        renderSummaryCard();
         let cfg = { provider: "local", apiKey: "" };
         try {
-          const saved = localStorage.getItem(STORAGE_AI_CFG);
-          if (saved) cfg = JSON.parse(saved);
+          const raw = localStorage.getItem(STORAGE_AI_CFG);
+          if (raw) cfg = JSON.parse(raw);
         } catch (e) {}
-
         if (!cfg.apiKey || cfg.provider === "local" || !navigator.onLine) {
           ui.aiModeBadge.textContent = "Yerel AI";
-          computeLocalAIAnalysis("summary");
           return;
         }
-
         ui.aiModeBadge.textContent = "API Analiz...";
-        const promptText =
-          `Türkçe 3D deprem simülasyonu öğrencisi için 2 kısa, somut ve cesaretlendirici geri bildirim cümlesi yaz. ` +
-          `Skor: ${state.score}/100, Tepki süresi: ${state.reactionTime ? state.reactionTime.toFixed(1) + "s" : "çökmedi"}, ` +
-          `Hatalar: ${state.errorsThisRun.join(", ") || "yok"}, Toplam asansör hatası: ${profile.elevatorErrors}, ` +
-          `Sonraki senaryo: ${SCENARIOS[profile.scenarioKey].title}.`;
-
+        const r = generateReportPayload();
+        const prompt =
+          `Türkçe deprem tahliye tatbikatı için 2 kısa eğitici koçluk cümlesi yaz. ` +
+          `Risk Puanı: ${r.riskPuanı}/100, Tepki: ${r.tepkiSüresiSn}s, Tahliye: ${r.toplamTahliyeSüresiSn}s, ` +
+          `En kritik hata: ${r.enKritikHata}, Güçlü yan: ${r.güçlüYan}.`;
         try {
-          let replyText = "";
+          let txt = "";
           if (cfg.provider === "gemini") {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-            const res = await fetch(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-            });
-            if (!res.ok) throw new Error("Gemini HTTP " + res.status);
-            const data = await res.json();
-            replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            const res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
+              { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) }
+            );
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const d = await res.json();
+            txt = d.candidates?.[0]?.content?.parts?.[0]?.text || "";
           } else if (cfg.provider === "openai") {
             const res = await fetch("https://api.openai.com/v1/chat/completions", {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + cfg.apiKey
-              },
-              body: JSON.stringify({
-                model: "gpt-4o-mini",
-                messages: [{ role: "user", content: promptText }],
-                max_tokens: 140
-              })
+              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.apiKey },
+              body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }], max_tokens: 130 })
             });
-            if (!res.ok) throw new Error("OpenAI HTTP " + res.status);
-            const data = await res.json();
-            replyText = data.choices?.[0]?.message?.content || "";
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const d = await res.json();
+            txt = d.choices?.[0]?.message?.content || "";
           }
-
-          if (replyText.trim()) {
+          if (txt.trim()) {
             ui.aiModeBadge.textContent = "Çevrimiçi AI";
-            ui.aiMessage.textContent = replyText.trim();
-            addAILog("Çevrimiçi AI detaylı analizi alındı.", "ok");
-          } else {
-            throw new Error("Boş yanıt");
+            setAICoach("ÇEVRİMİÇİ AI KOÇ RAPORU", r.başarıDurumu, state.riskScore <= 25 ? "low" : "medium", txt.trim());
           }
-        } catch (err) {
+        } catch (e) {
           ui.aiModeBadge.textContent = "Yerel AI (Yedek)";
-          computeLocalAIAnalysis("summary");
-          addAILog("Çevrimiçi API erişilemedi, yerel AI motoru kullanıldı.");
         }
       }
 
       /* ============================================================
-         12. AKILLI YOL BULMA & EYLEM MANTIĞI
+         13. CAM KIRILMA MANTIĞI (SADECE SİSMİK EŞİK VEYA AÇIK TEST)
+         ============================================================ */
+      function triggerWindowShatter(isExplicitTest) {
+        if (state.windowBroken) return;
+        state.windowBroken = true;
+        crackMat.opacity = 0.94;
+        SoundFX.playGlassShatter();
+        spawnGlassShards();
+
+        if (isExplicitTest) {
+          showBanner("🧪 Cam Riski Testi: Yüksek sismik gerilimde camların nasıl kırıldığı gösterildi.", "warn");
+          setAICoach(
+            "CAM RİSKİ TESTİ",
+            "Bilgilendirme",
+            "medium",
+            "Açık test tetiklendi. Gerçek bir orta/yıkıcı depremde pencere doğramaları esneyerek camı patlatır; sarsıntı anında camlardan en az 2 metre uzak durulmalıdır."
+          );
+          addLog("Kullanıcı açık Cam Riski Testi tetikledi.", "info");
+        } else {
+          recordError("window", "Aktif sarsıntı sırasında cam/balkon hattına yaklaşma (+30 risk)", 90);
+          history.windowErrors++;
+          saveHistory();
+          addRisk(+30, "Aktif deprem eşiğinde cam kırılma ve balkondan düşme riski");
+          showBanner("⚠ CAM KIRILDI! Aktif sarsıntıda pencere ve balkon son derece tehlikelidir!", "danger");
+          setAICoach(
+            "CAM & BALKON TEHLİKESİ",
+            "Yüksek Risk",
+            "high",
+            "<b>Neden riskli?</b> Sismik yatay kuvvetler pencere kasasını burkarak camları patlatır; balkonlar ise yapının en zayıf konsol kısımlarıdır. Risk puanınız <b>+30</b> arttı. Hemen sağlam masanın altına geçin!"
+          );
+        }
+      }
+
+      /* ============================================================
+         14. AKILLI YOL BULMA VE KONTROL NOKTALARI
          ============================================================ */
       function buildPathTo(targetX, targetZ, enteringTable) {
         const pts = [];
@@ -1961,41 +2326,68 @@
           curZ = 2.38;
         }
 
-        const inLivingNow = curX < 3.45;
-        const targetInHall = targetX > 3.55;
+        const inLiving = curX < 3.45;
+        const inHall = curX >= 3.45 && curX <= 6.55;
+        const inStairs = curX > 6.55 && curX <= 11.2;
+        const outside = curX > 11.2;
+
         const targetInLiving = targetX < 3.45;
+        const targetInHall = targetX >= 3.45 && targetX <= 6.55;
+        const targetInStairs = targetX > 6.55 && targetX <= 11.2;
+        const targetOutside = targetX > 11.2;
 
-        if (inLivingNow && !enteringTable) {
-          if (curZ > 1.8 && targetZ < 0.8 && curX < 0.3 && targetX > -2.5) {
-            pts.push({ x: 0.55, z: 2.1, ignoreTable: false });
-          }
+        if (inLiving && !enteringTable) {
           if (curX < -2.6 && targetX > -0.2) {
-            pts.push({ x: -3.3, z: -0.9, ignoreTable: false });
-            pts.push({ x: 0.4, z: -0.9, ignoreTable: false });
+            pts.push({ x: -3.2, z: -0.95, ignoreTable: false });
+            pts.push({ x: 0.45, z: -0.95, ignoreTable: false });
           } else if (curX > -2.4 && targetX < -3.0) {
-            pts.push({ x: 0.4, z: -0.9, ignoreTable: false });
-            pts.push({ x: -3.3, z: -0.9, ignoreTable: false });
+            pts.push({ x: 0.45, z: -0.95, ignoreTable: false });
+            pts.push({ x: -3.2, z: -0.95, ignoreTable: false });
+          } else if (curZ > 1.8 && targetZ < 0.8 && curX < 0.3) {
+            pts.push({ x: 0.65, z: 2.15, ignoreTable: false });
           }
         }
 
-        if (inLivingNow && targetInHall) {
-          pts.push({ x: 2.55, z: 0.0, ignoreTable: false });
-          pts.push({ x: 4.35, z: 0.0, ignoreTable: false });
+        if (outside && !targetOutside) {
+          pts.push({ x: 11.6, z: 2.1, ignoreTable: false });
+          pts.push({ x: 10.5, z: 2.1, ignoreTable: false });
+          pts.push({ x: 7.45, z: 2.1, ignoreTable: false });
+          if (targetInHall || targetInLiving) pts.push({ x: 5.5, z: 2.1, ignoreTable: false });
         }
-        if (!inLivingNow && targetInLiving) {
-          pts.push({ x: 4.35, z: 0.0, ignoreTable: false });
+
+        if (inStairs && (targetInHall || targetInLiving)) {
+          pts.push({ x: 7.45, z: 2.1, ignoreTable: false });
+          pts.push({ x: 5.5, z: 2.1, ignoreTable: false });
+        }
+
+        if (inLiving && !targetInLiving) {
           pts.push({ x: 2.55, z: 0.0, ignoreTable: false });
-          if (enteringTable) {
-            pts.push({ x: 0.55, z: 2.25, ignoreTable: false });
+          pts.push({ x: 4.5, z: 0.0, ignoreTable: false });
+        }
+
+        if (!inLiving && targetInLiving) {
+          pts.push({ x: 4.5, z: 0.0, ignoreTable: false });
+          pts.push({ x: 2.55, z: 0.0, ignoreTable: false });
+          if (enteringTable) pts.push({ x: 0.65, z: 2.28, ignoreTable: false });
+        }
+
+        if ((inLiving || inHall) && (targetInStairs || targetOutside)) {
+          pts.push({ x: 5.45, z: 2.1, ignoreTable: false });
+          pts.push({ x: 7.45, z: 2.1, ignoreTable: false });
+          if (targetOutside) {
+            pts.push({ x: 10.6, z: 2.1, ignoreTable: false });
+            pts.push({ x: 12.2, z: 2.1, ignoreTable: false });
           }
+        }
+
+        if (inStairs && targetOutside) {
+          pts.push({ x: 10.6, z: 2.1, ignoreTable: false });
+          pts.push({ x: 12.2, z: 2.1, ignoreTable: false });
         }
 
         if (enteringTable) {
-          if (inLivingNow && curX < -2.5 && curZ < 2.2) {
-            pts.push({ x: -3.25, z: 2.45, ignoreTable: false });
-          } else if (inLivingNow && curZ < 0.8 && curX >= -2.5) {
-            pts.push({ x: 0.55, z: 2.25, ignoreTable: false });
-          }
+          if (inLiving && curX < -2.5 && curZ < 2.2) pts.push({ x: -3.25, z: 2.42, ignoreTable: false });
+          else if (inLiving && curZ < 0.8 && curX >= -2.5) pts.push({ x: 0.65, z: 2.28, ignoreTable: false });
           pts.push({ x: -1.4, z: 2.38, ignoreTable: false });
           pts.push({ x: -1.4, z: 1.32, ignoreTable: true });
         } else {
@@ -2004,27 +2396,32 @@
         return pts;
       }
 
-      function executeAction(actionType) {
-        if (actionType === "drop_cover") {
+      function executeAction(action) {
+        state.manualCamOverride = false;
+        if (action === "drop_cover") {
           state.pendingAction = "drop_cover";
           state.waypoints = buildPathTo(-1.4, 1.32, true);
-          showBanner("Sağlam masanın altına gidiliyor: Çök-Kapan-Tutun!", "safe");
-          addAILog("Sağlam masa altına yönelindi.", "ok");
-        } else if (actionType === "window") {
+          showBanner("Sağlam masa altına gidiliyor: Çök-Kapan-Tutun!", "safe");
+        } else if (action === "window") {
           state.isCrouching = false;
           state.pendingAction = "window";
-          state.waypoints = buildPathTo(-5.0, 0.5, false);
-          showBanner("Pencere / balkon bölgesine gidiliyor...", "warn");
-        } else if (actionType === "elevator") {
+          state.waypoints = buildPathTo(-5.05, 0.5, false);
+          showBanner("Pencere / balkon kenarına gidiliyor...", "info");
+        } else if (action === "elevator") {
           state.isCrouching = false;
           state.pendingAction = "elevator";
           state.waypoints = buildPathTo(5.35, -2.2, false);
           showBanner("Asansör kapısına yönelindi...", "warn");
-        } else if (actionType === "exit") {
+        } else if (action === "stairs") {
           state.isCrouching = false;
-          state.pendingAction = "exit";
-          state.waypoints = buildPathTo(5.35, 2.15, false);
-          showBanner("Güvenli çıkış kapısına gidiliyor...", "info");
+          state.pendingAction = "stairs";
+          state.waypoints = buildPathTo(7.45, 2.1, false);
+          showBanner("Yangın kapılı Merdiven Dairesine gidiliyor...", "info");
+        } else if (action === "assembly") {
+          state.isCrouching = false;
+          state.pendingAction = "assembly";
+          state.waypoints = buildPathTo(15.6, 2.0, false);
+          showBanner("Merdiven dairesinden dışarıdaki Toplanma Alanına ilerleniyor...", "safe");
         }
       }
 
@@ -2033,41 +2430,54 @@
           state.isCrouching = true;
           state.isUnderTable = true;
           state.facingAngle = Math.PI;
-          SoundFX.playSafeChime();
+          SoundFX.playCheckpoint();
 
           if (state.phase === "quaking") {
+            state.stepsDone[1] = true;
+            updateEvacChecklist();
             if (state.reactionTime === null) {
               state.reactionTime = state.quakeElapsed;
-              if (state.reactionTime <= 4.0) adjustScore(+5);
-              else if (state.reactionTime > 6.5) {
-                profile.slowReactions++;
-                adjustScore(-8);
+              if (state.reactionTime <= 4.0) {
+                recordStrength(`${state.reactionTime.toFixed(1)} saniyede hızla masa altında Çök-Kapan-Tutun yaptınız.`);
+              } else {
+                addRisk(+10, `Geç tepki süresi (${state.reactionTime.toFixed(1)}s > 4.0s)`);
               }
             }
-            showBanner("GÜVENLİ BÖLGE! Çök-Kapan-Tutun pozisyonundasınız. Sarsıntı bitene kadar bekleyin.", "safe");
-            addAILog(`Güvenli masa altına geçildi (${state.reactionTime.toFixed(1)}s).`, "ok");
+            showBanner("🛡️ GÜVENLİ POZİSYON! Sarsıntı tamamen bitene kadar masa altında bekleyin.", "safe");
+            setAICoach(
+              "ADIM 1 TAMAMLANDI • DOĞRU REFLEKS",
+              "Güvenli Bölge",
+              "low",
+              `Tepki süreniz <b>${state.reactionTime.toFixed(1)} sn</b>. Sağlam masa altında baş-boyun koruması alarak düşen kitap ve tavan parçalarından korundunuz. Sarsıntı durana kadar çıkmayın.`
+            );
           } else {
-            showBanner("Çök-Kapan-Tutun pozisyonu alındı. Depremi başlatıp test edebilirsiniz.", "safe");
+            showBanner("Çök-Kapan-Tutun pozisyonu alındı. Depremi başlatarak test edebilirsiniz.", "safe");
           }
-          computeLocalAIAnalysis("drop_cover");
+          updateMetricsUI();
         } else if (action === "window") {
           state.isUnderTable = false;
           state.facingAngle = -Math.PI / 2;
-          state.windowCracked = true;
-          crackMat.opacity = 0.92;
-          SoundFX.playGlassCrack();
-          spawnGlassShards();
-
-          if (!state.errorsThisRun.includes("window")) {
-            state.errorsThisRun.push("window");
-            profile.windowErrors++;
-            saveProfile();
+          if (state.phase === "quaking" && state.seismicIntensity >= GLASS_BREAK_SEISMIC_THRESHOLD) {
+            triggerWindowShatter(false);
+          } else if (state.phase === "quaking") {
+            recordError("window", "Hafif sarsıntıda pencere kenarına yaklaşma (+15 risk)", 60);
+            addRisk(+15, "Sarsıntı sırasında pencere kenarına yaklaşma");
+            showBanner("⚠ Uyarı: Şiddet düşük olduğu için cam kırılmadı ancak depremde pencereden uzak durulmalıdır!", "warn");
+            setAICoach(
+              "CAM YAKINLIĞI UYARISI",
+              "Orta Risk",
+              "medium",
+              "Hafif depremde sismik eşik aşılmadığı için cam kırılmadı; ancak daha şiddetli sarsıntılarda cam patlayabilir. Masa altına dönmeniz önerilir."
+            );
+          } else {
+            showBanner("Pencere incelendi. Deprem olmadığı için cam sağlam; [E] ile isteğe bağlı test yapabilirsiniz.", "info");
+            setAICoach(
+              "PENCERE İNCELEMESİ (GÜVENLİ)",
+              "Düşük Risk",
+              "low",
+              "Şu an sarsıntı olmadığı için cam sağlam kalır. Dışarıdaki sokağı, komşu binaları ve gündüz çevresini görebilirsiniz. İsterseniz <b>[E]</b> ile açık cam kırılma testi yapabilirsiniz."
+            );
           }
-          adjustScore(state.phase === "quaking" ? -30 : -15);
-          showBanner("TEHLİKE! Kırık cam ve balkon çökme riski! Hemen camlardan uzaklaşın.", "danger");
-          addAILog("RİSK: Cam/balkon bölgesine gidildi (kırık cam tehlikesi).", "err");
-          computeLocalAIAnalysis("window");
-          planNextScenarioAdaptation();
         } else if (action === "elevator") {
           state.isUnderTable = false;
           state.facingAngle = Math.PI / 2;
@@ -2077,130 +2487,196 @@
           SoundFX.playAlarm();
           spawnElevatorSparks();
 
-          if (!state.errorsThisRun.includes("elevator")) {
-            state.errorsThisRun.push("elevator");
-            profile.elevatorErrors++;
-            saveProfile();
+          const penalty = state.phase === "quaking" ? 40 : 25;
+          recordError("elevator", `Asansöre yönelme hatası (+${penalty} risk)`, 100);
+          history.elevatorErrors++;
+          saveHistory();
+          addRisk(penalty, "Deprem/tahliye sürecinde asansör kullanım girişimi");
+          showBanner("🚨 KRİTİK HATA! Asansör arızalandı! Depremde ve sonrasında asansör kullanılmaz.", "danger");
+          setAICoach(
+            history.elevatorErrors >= 2 ? "KRİTİK TEKRAR HATASI: ASANSÖR!" : "ASANSÖR ARIZA & RİSK ANALİZİ",
+            "Kritik Risk",
+            "high",
+            `<b>Neden riskli?</b> Depremde elektrik kesintisi, halat/ray kayması nedeniyle asansörde mahsur kalma riski çok yüksektir. Risk puanınız <b>+${penalty}</b> arttı. Yeşil <b>Merdiven Dairesi</b> kapısına yönelin!`
+          );
+        } else if (action === "stairs") {
+          handleStairwellCheckpoint();
+        } else if (action === "assembly") {
+          handleAssemblyArrival();
+        }
+      }
+
+      function handleStairwellCheckpoint() {
+        if (state.phase === "quaking" || state.phase === "aftershock_wait") {
+          recordError("early_exit", "Sarsıntı / artçı sürerken merdiven dairesine koşma (+25 risk)", 85);
+          addRisk(+25, "Sarsıntı bitmeden çıkışa yönelme");
+          SoundFX.playAlarm();
+          showBanner("⚠ RİSKLİ! Sarsıntı veya artçı sürerken merdivenlere koşmayın. Önce Çök-Kapan-Tutun yapın!", "warn");
+          setAICoach(
+            "ERKEN TAHLİYE HATASI",
+            "Yüksek Risk",
+            "high",
+            "<b>Neden riskli?</b> Sarsıntı sürerken merdiven basamaklarında denge kaybı ve düşen parça riski çok yüksektir. Risk puanı <b>+25</b> arttı. Sarsıntı durunca tahliye olun."
+          );
+          return;
+        }
+        if (state.phase === "post_quake" || state.phase === "completed") {
+          if (!state.stepsDone[2]) state.stepsDone[2] = true;
+          if (!state.stepsDone[3]) {
+            state.stepsDone[3] = true;
+            SoundFX.playCheckpoint();
+            recordStrength("Asansörü kullanmadan yangın kapılı Merdiven Dairesini doğru seçtiniz.");
+            showBanner("✅ MERDİVEN DAİRESİ KONTROL NOKTASI! Şimdi basamaklardan dışarıdaki Toplanma Alanına inin.", "safe");
+            setAICoach(
+              "ADIM 3 TAMAMLANDI • MERDİVEN DAİRESİ",
+              "Güvenli Tahliye",
+              "low",
+              "Doğru tahliye sırası! Asansör yerine yangın/koruma kapılı <b>Merdiven Dairesine</b> girdiniz. Korkuluklardan destek alarak zemin kata inin ve yeşil <b>Toplanma Alanına</b> ulaşın."
+            );
+            updateEvacChecklist();
           }
-          adjustScore(state.phase === "quaking" ? -40 : -20);
-          showBanner("KRİTİK UYARI! Asansör arızalandı! Depremde asansör asla kullanılmaz.", "danger");
-          addAILog("KRİTİK HATA: Asansöre yönelindi, arıza uyarısı tetiklendi.", "err");
-          computeLocalAIAnalysis("elevator");
-          planNextScenarioAdaptation();
-        } else if (action === "exit") {
-          state.isUnderTable = false;
-          state.facingAngle = Math.PI / 2;
-          if (state.phase === "quaking") {
-            if (!state.errorsThisRun.includes("early_exit")) {
-              state.errorsThisRun.push("early_exit");
-              profile.prematureExitErrors++;
-              saveProfile();
-            }
-            adjustScore(-22);
-            SoundFX.playAlarm();
-            showBanner("RİSKLİ! Sarsıntı sürerken merdivenlere koşmayın. Önce Çök-Kapan-Tutun yapın!", "warn");
-            addAILog("HATA: Sarsıntı bitmeden çıkış kapısına yönelindi.", "err");
-            computeLocalAIAnalysis("early_exit");
-          } else if (state.phase === "post_quake" || state.phase === "completed") {
-            state.phase = "completed";
-            SoundFX.playSafeChime();
-            adjustScore(+10);
-            showBanner("TEBRİKLER! Sarsıntı sonrası merdivenle güvenli tahliye tamamlandı!", "safe");
-            addAILog("Sarsıntı sonrası güvenli tahliye başarıyla tamamlandı.", "ok");
-            if (state.errorsThisRun.length === 0 && state.score >= 85) {
-              profile.cleanWins++;
-            }
-            planNextScenarioAdaptation();
-            computeLocalAIAnalysis("evacuated");
-            requestOptionalOnlineAI();
-          } else {
-            showBanner("Güvenli çıkış kapısı konumu incelendi. Deprem bitince bu kapıdan tahliye olun.", "info");
-            addAILog("Güvenli çıkış kapısı kontrol edildi.", "ok");
-          }
+        } else {
+          showBanner("Merdiven Dairesi kontrol noktası incelendi. Deprem bitince bu hattan dışarı inin.", "info");
+        }
+      }
+
+      function handleAssemblyArrival() {
+        if (state.phase === "quaking" || state.phase === "aftershock_wait") {
+          recordError("early_exit", "Sarsıntı bitmeden binadan dışarı koşma (+25 risk)", 85);
+          addRisk(+25, "Sarsıntı sırasında acele dış çıkış");
+          showBanner("⚠ Sarsıntı hâlâ devam ediyor! Açık alanda binalardan uzak durun.", "warn");
+          return;
+        }
+        if (state.phase === "post_quake") {
+          state.stepsDone[2] = true;
+          state.stepsDone[3] = true;
+          state.stepsDone[4] = true;
+          state.phase = "completed";
+          state.evacTime = state.totalSessionSec;
+          history.completedRuns++;
+          saveHistory();
+          SoundFX.playSuccess();
+          recordStrength(`Toplam ${state.evacTime.toFixed(1)} saniyede güvenli Toplanma Alanına ulaştınız.`);
+          updateEvacChecklist();
+          updateMetricsUI();
+          showBanner("🎉 TAHLİYE TAMAMLANDI! Açık ve güvenli Toplanma Alanındasınız.", "safe");
+          setAICoach(
+            "TAHLİYE BAŞARIYLA TAMAMLANDI",
+            state.riskScore <= 20 ? "Düşük Risk" : state.riskScore <= 55 ? "Orta Risk" : "Yüksek Risk",
+            state.riskScore <= 20 ? "low" : state.riskScore <= 55 ? "medium" : "high",
+            `Toplam tahliye süreniz <b>${state.evacTime.toFixed(1)} sn</b>, nihai risk puanınız <b>${state.riskScore}/100</b>. Aşağıdaki özet kartını inceleyebilir ve test raporunu kopyalayabilirsiniz.`
+          );
+          requestOptionalOnlineSummary();
+        } else if (state.phase === "idle") {
+          showBanner("Toplanma Alanındasınız. Deprem tatbikatını başlatmak için Sıfırla (R) -> Depremi Başlat kullanın.", "info");
         }
       }
 
       /* ============================================================
-         13. DEPREM BAŞLATMA VE SENARYO SIFIRLAMA
+         15. DEPREM BAŞLATMA, ARTÇI DALGA VE SIFIRLAMA
          ============================================================ */
       function startEarthquake() {
         if (state.phase === "quaking") return;
-        const sc = getCurrentScenario();
+        const mode = getMode();
         state.phase = "quaking";
         state.quakeElapsed = 0;
-        state.quakeDuration = sc.duration;
-        state.aftershockTriggered = false;
-        state.aftershockTimer = 0;
+        state.totalSessionSec = 0;
+        state.quakeDuration = mode.duration;
+        state.standingExposureSec = 0;
+        state.standingWarned = false;
+        state.aftershockDone = false;
+        state.aftershockWaitTimer = 0;
+        ui.summaryCard.classList.remove("visible");
 
-        if (state.isUnderTable && state.isCrouching && state.reactionTime === null) {
+        if (state.isUnderTable && state.isCrouching) {
           state.reactionTime = 0.2;
+          state.stepsDone[1] = true;
+          updateEvacChecklist();
         }
 
         ui.btnStartQuake.disabled = true;
-        ui.quakeStatus.textContent = `DEPREM! • ${sc.magnitude.toFixed(1)} Mw`;
+        ui.quakeStatus.textContent = `DEPREM! • ${mode.magnitude} Mw`;
         ui.quakeStatus.style.color = "#dc2626";
-        SoundFX.startRumble();
-        showBanner(`⚡ DEPREM BAŞLADI (${sc.magnitude.toFixed(1)} Mw)! Hemen Çök-Kapan-Tutun yapın!`, "danger");
-        addAILog(`Deprem başladı: ${sc.title} (${sc.magnitude.toFixed(1)} Mw).`, "err");
+        SoundFX.startRumble(mode.intensity);
+        showBanner(`⚡ ${mode.label.toUpperCase()} (${mode.magnitude} Mw)! Hemen sağlam masa altında Çök-Kapan-Tutun yapın!`, "danger");
+        setAICoach(
+          "AKTİF SARSINTI • ADIM 1",
+          "Acil Eylem",
+          "high",
+          `<b>${mode.label} (${mode.magnitude} Mw)</b> başladı! Ayakta beklemek ve pencerelere yönelmek tehlikelidir. Hemen sağlam masanın altına geçip başınızı ellerinizle koruyun.`
+        );
+        addLog(`Deprem başladı: ${mode.label} (${mode.magnitude} Mw).`, "err");
       }
 
-      function finishEarthquakePhase() {
-        const sc = getCurrentScenario();
+      function finishQuakeWave() {
         SoundFX.stopRumble();
 
-        if (sc.aftershock && !state.aftershockTriggered) {
+        if (ui.chkAftershock.checked && !state.aftershockDone) {
           state.phase = "aftershock_wait";
-          state.aftershockTimer = 3.2;
+          state.aftershockWaitTimer = 3.0;
           ui.quakeStatus.textContent = "Duruldu • Artçı Riski!";
           ui.quakeStatus.style.color = "#d97706";
-          showBanner("Ana sarsıntı duruldu ama artçı riski var! Birkaç saniye daha pozisyonunuzu koruyun.", "warn");
-          addAILog("Ana sarsıntı durdu; artçı sarsıntı izleniyor...", "ok");
+          showBanner("Ana sarsıntı duruldu ama artçı dalga bekleniyor! Birkaç saniye pozisyonunuzu koruyun.", "warn");
+          addLog("Ana sarsıntı durdu, artçı dalga bekleniyor...", "info");
           return;
         }
 
         state.phase = "post_quake";
-        ui.quakeStatus.textContent = "Sarsıntı Bitti • Tahliye";
+        ui.quakeStatus.textContent = "Sarsıntı Bitti • Tahliye!";
         ui.quakeStatus.style.color = "#16a34a";
 
-        if (!state.isUnderTable) {
-          adjustScore(-20);
-          addAILog("Sarsıntı boyunca güvenli masa altına geçilmedi (-20 puan).", "err");
-        } else {
-          addAILog("Sarsıntı güvenli bölgede başarıyla atlatıldı.", "ok");
+        if (!state.isUnderTable && !state.stepsDone[1]) {
+          recordError("no_cover", "Sarsıntı boyunca Çök-Kapan-Tutun yapmama (+25 risk)", 95);
+          addRisk(+25, "Deprem süresince güvenli masa altına geçilmedi");
         }
 
-        SoundFX.playSafeChime();
-        showBanner("Sarsıntı sona erdi! Şimdi 'Güvenli Çıkış' butonuyla merdivenlerden tahliye olun.", "safe");
-        planNextScenarioAdaptation();
-        computeLocalAIAnalysis("summary");
+        SoundFX.playCheckpoint();
+        showBanner("✅ Sarsıntı tamamen bitti! Asansörü kullanmadan Merdiven Dairesi üzerinden Toplanma Alanına çıkın.", "safe");
+        setAICoach(
+          "TAHLİYE AŞAMASI • ADIM 2-3-4",
+          "Tahliye Zamanı",
+          "low",
+          "Sarsıntı sona erdi. Şimdi <b>asansör kullanmadan</b> koridordaki yeşil yangın kapısından <b>Merdiven Dairesine</b> girin ve dışarıdaki <b>Toplanma Alanına</b> ilerleyin."
+        );
       }
 
-      function resetScenario(incrementAttempt) {
+      function resetSimulation(incrementAttempt) {
         SoundFX.stopRumble();
         if (incrementAttempt) {
-          profile.attempts++;
-          saveProfile();
+          history.attempts++;
+          saveHistory();
         }
         state.phase = "idle";
-        state.score = 100;
+        state.riskScore = 0;
         state.quakeElapsed = 0;
-        state.quakeStrength = 0;
+        state.totalSessionSec = 0;
+        state.seismicIntensity = 0;
         state.reactionTime = null;
+        state.evacTime = null;
+        state.standingExposureSec = 0;
+        state.standingWarned = false;
+        state.stepsDone = { 1: false, 2: false, 3: false, 4: false };
         state.isCrouching = false;
         state.isUnderTable = false;
         state.postureBlend = 0;
         state.waypoints = [];
         state.pendingAction = null;
-        state.errorsThisRun = [];
-        state.elevatorOpenProgress = 0;
+        state.errors = [];
+        state.strengths = [];
+        state.eventLog = [];
         state.elevatorFault = false;
-        state.windowCracked = false;
-        state.exitDoorOpenProgress = 0;
-        state.aftershockTriggered = false;
-        state.aftershockTimer = 0;
+        state.elevatorOpenProgress = 0;
+        state.fireDoorOpenProgress = 0;
+        state.windowBroken = false;
+        state.aftershockDone = false;
+        state.aftershockWaitTimer = 0;
+        state.stuckTimer = 0;
+        state.manualCamOverride = false;
 
-        character.root.position.set(0.6, 0, -0.4);
+        character.root.position.set(0.6, FLOOR_Y, -0.4);
         state.facingAngle = 0;
+        state.lastCheckPos.copy(character.root.position);
+
         crackMat.opacity = 0;
         elevDoorL.position.z = -0.39;
         elevDoorR.position.z = 0.39;
@@ -2208,11 +2684,11 @@
         elevSignMat.needsUpdate = true;
         elevBeaconMat.emissive.setHex(0x000000);
         elevAlarmLight.intensity = 0;
-        exitDoorPivot.rotation.y = 0;
-        apartmentGroup.position.set(0, 0, 0);
-        apartmentGroup.rotation.set(0, 0, 0);
+        fireDoorPivot.rotation.y = 0;
+        buildingGroup.position.set(0, 0, 0);
         paintingPivot.rotation.z = 0;
         tvScreenGroup.rotation.set(0, 0, 0);
+        cabinetGroup.rotation.z = 0;
         chandelierPivot.rotation.set(0, 0, 0);
         roomFillLight.intensity = 0.45;
         hallwayLight.intensity = 0.45;
@@ -2225,48 +2701,65 @@
           b.fallen = false;
         });
 
-        while (activeParticles.length > 0) {
-          const p = activeParticles.pop();
-          scene.remove(p.mesh);
-        }
+        while (activeParticles.length > 0) scene.remove(activeParticles.pop().mesh);
 
-        adjustScore(0);
         ui.btnStartQuake.disabled = false;
         ui.quakeStatus.textContent = "Sakin • Hazır";
         ui.quakeStatus.style.color = "#0284c7";
-        ui.timerBadge.textContent = "00.0s";
-        updateScenarioHeader();
-        computeLocalAIAnalysis("idle");
-        showBanner(`Tur #${profile.attempts} hazır: ${getCurrentScenario().title}`, "info");
-        addAILog(`Senaryo sıfırlandı → ${getCurrentScenario().title}.`);
+        ui.summaryCard.classList.remove("visible");
+        ui.aiLog.innerHTML = "";
+        addRisk(0);
+        updateEvacChecklist();
+        updateMetricsUI();
+        resetCameraToZone("interior");
+        setAICoach(
+          "HAZIRLIK DURUMU",
+          "Düşük Risk",
+          "low",
+          `Tur #${history.attempts} hazır (${getMode().label}). Depremi başlattığınızda 4 adım sırasını takip edin: Çök-Kapan-Tutun → Asansörsüz Çıkış → Merdiven Dairesi → Toplanma Alanı.`
+        );
+        addLog(`Simülasyon sıfırlandı (Tur #${history.attempts}).`);
+        showBanner(`Tur #${history.attempts} hazır.`, "info");
       }
 
       /* ============================================================
-         14. KLAVYE (WASD/OKLAR) & KAMERA ORBİT KONTROLÜ
+         16. KAMERA GEÇİŞLERİ (İÇ MEKÂN -> MERDİVEN -> DIŞ CEPHE)
          ============================================================ */
-      const keysPressed = {};
-      window.addEventListener("keydown", (e) => {
-        if (document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
-        keysPressed[e.code] = true;
-      });
-      window.addEventListener("keyup", (e) => {
-        keysPressed[e.code] = false;
-      });
+      const CAM_PRESETS = {
+        interior: { target: new THREE.Vector3(-0.2, 2.35, 0.2), theta: 0.05, phi: 0.68, radius: 15.2 },
+        stairwell: { target: new THREE.Vector3(8.7, 1.45, 2.1), theta: 0.22, phi: 0.64, radius: 10.6 },
+        exterior: { target: new THREE.Vector3(13.6, 1.15, 2.5), theta: 0.28, phi: 0.56, radius: 16.5 }
+      };
 
       const camOrbit = {
-        theta: 0.04,
-        phi: 0.72,
-        radius: 15.2,
-        target: new THREE.Vector3(0.3, 0.7, 0.1),
+        target: CAM_PRESETS.interior.target.clone(),
+        desiredTarget: CAM_PRESETS.interior.target.clone(),
+        theta: CAM_PRESETS.interior.theta,
+        desiredTheta: CAM_PRESETS.interior.theta,
+        phi: CAM_PRESETS.interior.phi,
+        desiredPhi: CAM_PRESETS.interior.phi,
+        radius: CAM_PRESETS.interior.radius,
+        desiredRadius: CAM_PRESETS.interior.radius,
         dragging: false,
         lastX: 0,
         lastY: 0
       };
 
+      function resetCameraToZone(zoneKey) {
+        const p = CAM_PRESETS[zoneKey] || CAM_PRESETS.interior;
+        state.cameraZone = zoneKey;
+        state.manualCamOverride = false;
+        camOrbit.desiredTarget.copy(p.target);
+        camOrbit.desiredTheta = p.theta;
+        camOrbit.desiredPhi = p.phi;
+        camOrbit.desiredRadius = p.radius;
+      }
+
       renderer.domElement.addEventListener("pointerdown", (e) => {
         camOrbit.dragging = true;
         camOrbit.lastX = e.clientX;
         camOrbit.lastY = e.clientY;
+        state.manualCamOverride = true;
       });
       window.addEventListener("pointerup", () => { camOrbit.dragging = false; });
       window.addEventListener("pointermove", (e) => {
@@ -2275,11 +2768,12 @@
         const dy = e.clientY - camOrbit.lastY;
         camOrbit.lastX = e.clientX;
         camOrbit.lastY = e.clientY;
-        camOrbit.theta = Math.max(-0.95, Math.min(0.95, camOrbit.theta - dx * 0.0055));
-        camOrbit.phi = Math.max(0.38, Math.min(1.18, camOrbit.phi - dy * 0.0045));
+        camOrbit.desiredTheta = Math.max(-1.45, Math.min(1.45, camOrbit.desiredTheta - dx * 0.0055));
+        camOrbit.desiredPhi = Math.max(0.28, Math.min(1.22, camOrbit.desiredPhi - dy * 0.0045));
       });
       renderer.domElement.addEventListener("wheel", (e) => {
-        camOrbit.radius = Math.max(9.5, Math.min(22, camOrbit.radius + e.deltaY * 0.008));
+        state.manualCamOverride = true;
+        camOrbit.desiredRadius = Math.max(8.0, Math.min(28.0, camOrbit.desiredRadius + e.deltaY * 0.009));
       }, { passive: true });
 
       window.addEventListener("resize", () => {
@@ -2289,81 +2783,120 @@
       });
 
       /* ============================================================
-         15. BUTON BAĞLANTILARI & AI AYARLARI
+         17. KLAVYE, DOKUNMATİK PED & BUTON ETKİLEŞİMLERİ
          ============================================================ */
+      const keys = {};
+      const touchDirs = { up: false, down: false, left: false, right: false };
+
+      function triggerContextInteraction() {
+        if (!state.activeInteraction) return;
+        const act = state.activeInteraction.id;
+        if (act === "table_cover") executeAction("drop_cover");
+        else if (act === "window_test") triggerWindowShatter(true);
+        else if (act === "stairs_enter") executeAction("stairs");
+        else if (act === "assembly_finish") handleAssemblyArrival();
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+        keys[e.code] = true;
+        if (e.code === "KeyR") resetSimulation(true);
+        else if (e.code === "KeyC") resetCameraToZone(state.cameraZone);
+        else if (e.code === "KeyM") document.getElementById("btn-sound").click();
+        else if (e.code === "KeyE") triggerContextInteraction();
+      });
+      window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+      document.querySelectorAll(".dpad-btn").forEach((btn) => {
+        const dir = btn.dataset.dir;
+        const on = (ev) => { ev.preventDefault(); touchDirs[dir] = true; };
+        const off = () => { touchDirs[dir] = false; };
+        btn.addEventListener("pointerdown", on);
+        btn.addEventListener("pointerup", off);
+        btn.addEventListener("pointerleave", off);
+        btn.addEventListener("pointercancel", off);
+      });
+
+      document.getElementById("btn-dpad").addEventListener("click", () => {
+        document.getElementById("touch-pad").classList.toggle("open");
+      });
+      document.getElementById("btn-interact-now").addEventListener("click", triggerContextInteraction);
       document.getElementById("btnStartQuake").addEventListener("click", startEarthquake);
       document.getElementById("btnDropCover").addEventListener("click", () => executeAction("drop_cover"));
       document.getElementById("btnWindow").addEventListener("click", () => executeAction("window"));
       document.getElementById("btnElevator").addEventListener("click", () => executeAction("elevator"));
-      document.getElementById("btnExit").addEventListener("click", () => executeAction("exit"));
-      document.getElementById("btnReset").addEventListener("click", () => resetScenario(true));
-      document.getElementById("btn-ai-analyze").addEventListener("click", requestOptionalOnlineAI);
+      document.getElementById("btnStairs").addEventListener("click", () => executeAction("stairs"));
+      document.getElementById("btnAssembly").addEventListener("click", () => executeAction("assembly"));
+      document.getElementById("btnReset").addEventListener("click", () => resetSimulation(true));
+      document.getElementById("btnCamReset").addEventListener("click", () => resetCameraToZone(state.cameraZone));
 
       const btnSound = document.getElementById("btn-sound");
       btnSound.addEventListener("click", () => {
         SoundFX.enabled = !SoundFX.enabled;
         if (!SoundFX.enabled) SoundFX.stopRumble();
-        btnSound.textContent = SoundFX.enabled ? "🔊 Ses" : "🔇 Sessiz";
+        btnSound.textContent = SoundFX.enabled ? "🔊" : "🔇";
+      });
+
+      document.getElementById("btn-show-summary").addEventListener("click", requestOptionalOnlineSummary);
+      document.getElementById("btn-copy-json").addEventListener("click", () => {
+        copyTextSafe(JSON.stringify(generateReportPayload(), null, 2), "JSON test raporu");
+      });
+      document.getElementById("btn-copy-txt").addEventListener("click", () => {
+        const r = generateReportPayload();
+        const txt = [
+          `=== ${r.simülasyon} ===`,
+          `Senaryo: ${r.senaryo} | Artçı Dalga: ${r.artçıDalga ? "Açık" : "Kapalı"} | Tur: #${r.tur}`,
+          `Başarı Durumu: ${r.başarıDurumu} | Risk Puanı: ${r.riskPuanı}/100`,
+          `Tepki Süresi: ${r.tepkiSüresiSn !== null ? r.tepkiSüresiSn + " sn" : "Yok"} | Toplam Tahliye: ${r.toplamTahliyeSüresiSn} sn`,
+          `En Kritik Hata: ${r.enKritikHata}`,
+          `Güçlü Yan: ${r.güçlüYan}`,
+          `Tekrar Önerisi: ${r.tekrarÖnerisi}`
+        ].join("\n");
+        copyTextSafe(txt, "Metin test raporu");
       });
 
       const drawer = document.getElementById("ai-settings-drawer");
       const selProvider = document.getElementById("ai-provider");
       const inputKey = document.getElementById("ai-api-key");
-
       try {
-        const savedCfg = JSON.parse(localStorage.getItem(STORAGE_AI_CFG) || "{}");
-        if (savedCfg.provider) selProvider.value = savedCfg.provider;
-        if (savedCfg.apiKey) inputKey.value = savedCfg.apiKey;
-        if (savedCfg.provider && savedCfg.provider !== "local" && savedCfg.apiKey) {
-          ui.aiModeBadge.textContent = "Hibrit AI";
-        }
+        const saved = JSON.parse(localStorage.getItem(STORAGE_AI_CFG) || "{}");
+        if (saved.provider) selProvider.value = saved.provider;
+        if (saved.apiKey) inputKey.value = saved.apiKey;
+        if (saved.provider && saved.provider !== "local" && saved.apiKey) ui.aiModeBadge.textContent = "Hibrit AI";
       } catch (e) {}
 
-      document.getElementById("btn-ai-settings").addEventListener("click", () => {
-        drawer.classList.toggle("open");
-      });
-
+      document.getElementById("btn-ai-settings").addEventListener("click", () => drawer.classList.toggle("open"));
       document.getElementById("btn-save-ai").addEventListener("click", () => {
         const cfg = { provider: selProvider.value, apiKey: inputKey.value.trim() };
         try { localStorage.setItem(STORAGE_AI_CFG, JSON.stringify(cfg)); } catch (e) {}
         ui.aiModeBadge.textContent = cfg.provider !== "local" && cfg.apiKey ? "Hibrit AI" : "Yerel AI";
         drawer.classList.remove("open");
-        addAILog("AI ayarları kaydedildi.", "ok");
+        addLog("AI ayarları kaydedildi.", "ok");
       });
-
       document.getElementById("btn-clear-history").addEventListener("click", () => {
-        profile.attempts = 1;
-        profile.elevatorErrors = 0;
-        profile.windowErrors = 0;
-        profile.prematureExitErrors = 0;
-        profile.slowReactions = 0;
-        profile.cleanWins = 0;
-        profile.scenarioKey = "standard";
-        saveProfile();
-        resetScenario(false);
-        addAILog("Öğrenme geçmişi sıfırlandı.");
+        history.attempts = 1;
+        history.elevatorErrors = 0;
+        history.windowErrors = 0;
+        history.completedRuns = 0;
+        saveHistory();
+        resetSimulation(false);
       });
 
       /* ============================================================
-         16. ANA ANİMASYON VE FİZİK DÖNGÜSÜ
+         18. KARAKTER ANİMASYONU & ANA FİZİK/RENDER DÖNGÜSÜ
          ============================================================ */
       const clock = new THREE.Clock();
+      let fpsFrames = 0, fpsTimer = 0;
 
       function updateCharacterPose(dt, isMoving) {
         const targetBlend = state.isCrouching ? 1 : 0;
         state.postureBlend += (targetBlend - state.postureBlend) * Math.min(1, dt * 8.5);
         const b = state.postureBlend;
+        state.walkCycle += dt * (isMoving && !state.isCrouching ? 9.5 : 1.8);
 
-        if (isMoving && !state.isCrouching) {
-          state.walkCycle += dt * 9.5;
-        } else {
-          state.walkCycle += dt * 1.8;
-        }
+        const stride = isMoving ? Math.sin(state.walkCycle) * 0.56 : 0;
+        const bob = isMoving ? Math.abs(Math.sin(state.walkCycle)) * 0.05 : Math.sin(state.walkCycle) * 0.012;
 
-        const stride = isMoving ? Math.sin(state.walkCycle) * 0.58 : 0;
-        const bob = isMoving ? Math.abs(Math.sin(state.walkCycle)) * 0.055 : Math.sin(state.walkCycle) * 0.012;
-
-        // Ayakta yürüyüş vs Çök-Kapan-Tutun (yere eğilip başı ellerle koruma)
         character.hips.position.y = THREE.MathUtils.lerp(0.86 + bob, 0.32, b);
         character.torso.rotation.x = THREE.MathUtils.lerp(isMoving ? 0.08 : 0, 1.22, b);
         character.head.rotation.x = THREE.MathUtils.lerp(0, 0.38, b);
@@ -2373,8 +2906,8 @@
         character.leftLeg.knee.rotation.x = THREE.MathUtils.lerp(Math.max(0, -stride * 0.8), 2.1, b);
         character.rightLeg.knee.rotation.x = THREE.MathUtils.lerp(Math.max(0, stride * 0.8), 2.1, b);
 
-        character.leftArm.shoulder.rotation.x = THREE.MathUtils.lerp(-stride * 0.75, -2.55, b);
-        character.rightArm.shoulder.rotation.x = THREE.MathUtils.lerp(stride * 0.75, -2.55, b);
+        character.leftArm.shoulder.rotation.x = THREE.MathUtils.lerp(-stride * 0.72, -2.55, b);
+        character.rightArm.shoulder.rotation.x = THREE.MathUtils.lerp(stride * 0.72, -2.55, b);
         character.leftArm.shoulder.rotation.z = THREE.MathUtils.lerp(0.08, -0.42, b);
         character.rightArm.shoulder.rotation.z = THREE.MathUtils.lerp(-0.08, 0.42, b);
         character.leftArm.elbow.rotation.x = THREE.MathUtils.lerp(-0.18, -1.15, b);
@@ -2386,135 +2919,274 @@
         character.root.rotation.y += diff * Math.min(1, dt * 11);
       }
 
+      function updateContextualPrompt(pos) {
+        let ctx = null;
+        if (!state.isUnderTable && Math.hypot(pos.x + 1.4, pos.z - 2.2) < 1.35) {
+          ctx = { id: "table_cover", text: "Sağlam masa: Çök-Kapan-Tutun yap" };
+        } else if (!state.windowBroken && pos.x < -4.2 && pos.z > -1.4 && pos.z < 2.2) {
+          ctx = { id: "window_test", text: "Pencere yakınında: Cam Riski Testi" };
+        } else if (pos.x > 4.8 && pos.x < 6.6 && Math.abs(pos.z - 2.1) < 1.2) {
+          ctx = { id: "stairs_enter", text: "Yangın kapısı: Merdiven Dairesine gir" };
+        } else if (state.phase === "post_quake" && Math.hypot(pos.x - 15.6, pos.z - 2.0) < 2.6) {
+          ctx = { id: "assembly_finish", text: "Toplanma Alanı: Tahliyeyi Tamamla" };
+        }
+        state.activeInteraction = ctx;
+        if (ctx) {
+          ui.interactText.textContent = ctx.text;
+          ui.interactToast.classList.add("visible");
+        } else {
+          ui.interactToast.classList.remove("visible");
+        }
+      }
+
       function animate() {
         requestAnimationFrame(animate);
         const dt = Math.min(clock.getDelta(), 0.05);
         const now = clock.elapsedTime;
-        const sc = getCurrentScenario();
+        const mode = getMode();
 
-        // 1) Karakter Hareketi (Otomatik Waypoint veya Manuel WASD/Oklar)
+        fpsFrames++;
+        fpsTimer += dt;
+        if (fpsTimer >= 0.75) {
+          ui.fpsSub.textContent = `Afetlere Hazırlık • ${Math.round(fpsFrames / fpsTimer)} FPS`;
+          fpsFrames = 0;
+          fpsTimer = 0;
+        }
+
+        if (state.phase === "quaking" || state.phase === "aftershock_wait" || state.phase === "post_quake") {
+          state.totalSessionSec += dt;
+          updateMetricsUI();
+        }
+
+        // 1) Karakter Hareketi (Kaydırmalı Çarpışma + Engelden Kaçınma + Takılma Algılama)
+        const pos = character.root.position;
         let isMoving = false;
-        const speed = 3.15;
+        let intendedMove = false;
+        const speed = 3.3;
 
-        let manualX = 0, manualZ = 0;
-        if (keysPressed["KeyW"] || keysPressed["ArrowUp"]) manualZ -= 1;
-        if (keysPressed["KeyS"] || keysPressed["ArrowDown"]) manualZ += 1;
-        if (keysPressed["KeyA"] || keysPressed["ArrowLeft"]) manualX -= 1;
-        if (keysPressed["KeyD"] || keysPressed["ArrowRight"]) manualX += 1;
+        let mx = 0, mz = 0;
+        if (keys["KeyW"] || keys["ArrowUp"] || touchDirs.up) mz -= 1;
+        if (keys["KeyS"] || keys["ArrowDown"] || touchDirs.down) mz += 1;
+        if (keys["KeyA"] || keys["ArrowLeft"] || touchDirs.left) mx -= 1;
+        if (keys["KeyD"] || keys["ArrowRight"] || touchDirs.right) mx += 1;
 
-        if (manualX !== 0 || manualZ !== 0) {
+        if (mx !== 0 || mz !== 0) {
+          intendedMove = true;
           state.waypoints = [];
           state.pendingAction = null;
           if (state.isCrouching) {
             state.isCrouching = false;
             state.isUnderTable = false;
           }
-          const len = Math.hypot(manualX, manualZ);
-          const dx = (manualX / len) * speed * dt;
-          const dz = (manualZ / len) * speed * dt;
-          const pos = character.root.position;
-          const insideTableNow =
-            pos.x + CHAR_RADIUS > -2.55 && pos.x - CHAR_RADIUS < -0.25 &&
-            pos.z + CHAR_RADIUS > 0.45 && pos.z - CHAR_RADIUS < 2.0;
-          moveWithCollision(dx, dz, insideTableNow);
-          state.facingAngle = Math.atan2(dx, dz);
+          const len = Math.hypot(mx, mz);
+          const vx = (mx / len) * speed * dt;
+          const vz = (mz / len) * speed * dt;
+          const ignoreTable = isInsideTableFootprint(pos.x, pos.z);
+          pos.x += vx;
+          pos.z += vz;
+          resolveSlidingCollisions(pos, ignoreTable);
+          state.facingAngle = Math.atan2(vx, vz);
           isMoving = true;
         } else if (state.waypoints.length > 0) {
+          intendedMove = true;
           const wp = state.waypoints[0];
-          const dx = wp.x - character.root.position.x;
-          const dz = wp.z - character.root.position.z;
+          const dx = wp.x - pos.x;
+          const dz = wp.z - pos.z;
           const dist = Math.hypot(dx, dz);
-          if (dist < 0.09) {
-            character.root.position.x = wp.x;
-            character.root.position.z = wp.z;
+
+          if (dist < 0.14) {
+            pos.x = wp.x;
+            pos.z = wp.z;
             state.waypoints.shift();
+            state.stuckTimer = 0;
             if (state.waypoints.length === 0 && state.pendingAction) {
               const act = state.pendingAction;
               state.pendingAction = null;
               onWaypointArrival(act);
             }
           } else {
+            const ignoreTable = !!wp.ignoreTable || isInsideTableFootprint(pos.x, pos.z);
+            const avoid = computeAvoidanceForce(pos, ignoreTable);
+            let dirX = dx / dist + avoid.fx * 0.45;
+            let dirZ = dz / dist + avoid.fz * 0.45;
+            const dLen = Math.hypot(dirX, dirZ) || 1;
+            dirX /= dLen;
+            dirZ /= dLen;
             const step = Math.min(dist, speed * dt);
-            moveWithCollision((dx / dist) * step, (dz / dist) * step, !!wp.ignoreTable);
-            state.facingAngle = Math.atan2(dx, dz);
+            pos.x += dirX * step;
+            pos.z += dirZ * step;
+            resolveSlidingCollisions(pos, ignoreTable);
+            state.facingAngle = Math.atan2(dirX, dirZ);
             isMoving = true;
           }
         }
 
-        updateCharacterPose(dt, isMoving);
+        // Kısa Süreli Takılma Algılaması & Yumuşak Yeniden Hizalama
+        if (intendedMove) {
+          const moved = Math.hypot(pos.x - state.lastCheckPos.x, pos.z - state.lastCheckPos.z);
+          if (moved < 0.04) {
+            state.stuckTimer += dt;
+            if (state.stuckTimer > 0.65) {
+              if (pos.x > 2.6 && pos.x < 4.4) pos.z += (0.0 - pos.z) * 0.35;
+              else if (pos.x > 5.6 && pos.x < 11.2) pos.z += (2.1 - pos.z) * 0.35;
+              else if (isInsideTableFootprint(pos.x, pos.z)) pos.z += 0.25;
+              else if (state.waypoints.length > 0) {
+                pos.x += (state.waypoints[0].x - pos.x) * 0.15;
+                pos.z += (state.waypoints[0].z - pos.z) * 0.15;
+              }
+              resolveSlidingCollisions(pos, isInsideTableFootprint(pos.x, pos.z));
+              state.stuckTimer = 0;
+            }
+          } else {
+            state.stuckTimer = 0;
+            state.lastCheckPos.copy(pos);
+          }
+        } else {
+          state.stuckTimer = 0;
+          state.lastCheckPos.copy(pos);
+        }
 
-        // 2) Deprem Sarsıntısı ve Objelerin Tepkisi
-        let shakeAmp = 0;
+        const targetY = getGroundHeight(pos.x, pos.z);
+        pos.y += (targetY - pos.y) * Math.min(1, dt * 16);
+
+        updateCharacterPose(dt, isMoving);
+        updateContextualPrompt(pos);
+
+        // 2) Bölge Algılama, Kontrol Noktaları & Kamera Geçişleri
+        ui.zonePill.textContent = getCurrentZoneName(pos.x, pos.z);
+
+        if (state.phase === "post_quake" && !state.stepsDone[2] && pos.x > 3.8 && pos.z > -0.6) {
+          state.stepsDone[2] = true;
+          updateEvacChecklist();
+        }
+        if (pos.x > 6.8 && pos.x < 8.4 && pos.z > 1.0 && pos.z < 3.2 && !state.stepsDone[3] && state.phase === "post_quake") {
+          handleStairwellCheckpoint();
+        }
+        if (state.phase === "post_quake" && Math.hypot(pos.x - 15.6, pos.z - 2.0) < 2.2) {
+          handleAssemblyArrival();
+        }
+
+        // Yangın kapısı tahliye yönüne (dışa) doğru açılır
+        const nearFireDoor = Math.hypot(pos.x - 6.55, pos.z - 2.1) < 2.2 || pos.x > 6.6;
+        const doorTarget = nearFireDoor ? 1 : 0;
+        state.fireDoorOpenProgress += (doorTarget - state.fireDoorOpenProgress) * Math.min(1, dt * 5);
+        fireDoorPivot.rotation.y = state.fireDoorOpenProgress * 1.42;
+
+        const newZone = pos.x > 11.1 ? "exterior" : pos.x > 6.55 ? "stairwell" : "interior";
+        if (newZone !== state.cameraZone) {
+          state.cameraZone = newZone;
+          if (!state.manualCamOverride) {
+            const p = CAM_PRESETS[newZone];
+            camOrbit.desiredTarget.copy(p.target);
+            camOrbit.desiredTheta = p.theta;
+            camOrbit.desiredPhi = p.phi;
+            camOrbit.desiredRadius = p.radius;
+          }
+        }
+
+        // 3) Deprem Fiziği ve Cam Kırılma Eşiği
         if (state.phase === "quaking") {
           state.quakeElapsed += dt;
-          ui.timerBadge.textContent = state.quakeElapsed.toFixed(1) + "s";
-
           const tNorm = state.quakeElapsed / state.quakeDuration;
-          const envelope = tNorm < 0.12 ? tNorm / 0.12 : tNorm > 0.82 ? Math.max(0, (1 - tNorm) / 0.18) : 1.0;
-          shakeAmp = envelope * sc.intensity;
-          state.quakeStrength = shakeAmp;
+          const env = tNorm < 0.12 ? tNorm / 0.12 : tNorm > 0.82 ? Math.max(0, (1 - tNorm) / 0.18) : 1.0;
+          state.seismicIntensity = env * mode.intensity;
 
-          apartmentGroup.position.x = (Math.sin(now * 26) * 0.035 + Math.cos(now * 41) * 0.018) * shakeAmp;
-          apartmentGroup.position.z = (Math.cos(now * 23) * 0.028 + Math.sin(now * 37) * 0.015) * shakeAmp;
+          if (!state.isUnderTable && !state.isCrouching) {
+            state.standingExposureSec += dt;
+            if (state.standingExposureSec > 4.5 && !state.standingWarned) {
+              state.standingWarned = true;
+              recordError("standing", "Sarsıntı sırasında 4.5 sn'den fazla ayakta/açıkta kalma (+15 risk)", 75);
+              addRisk(+15, "Deprem anında ayakta ve korumasız kalma");
+              setAICoach(
+                "AYAKTA KALMA RİSKİ!",
+                "Yüksek Risk",
+                "high",
+                "<b>Neden riskli?</b> Depremde ayakta durmak düşmeye ve kitaplık/avize gibi düşen objelerden yaralanmaya yol açar. Risk puanı <b>+15</b> arttı. Hemen masa altında <b>Çök-Kapan-Tutun</b> yapın!"
+              );
+            }
+          }
 
-          chandelierPivot.rotation.z = Math.sin(now * 5.2) * 0.24 * shakeAmp;
-          chandelierPivot.rotation.x = Math.cos(now * 4.4) * 0.16 * shakeAmp;
-          paintingPivot.rotation.z = -0.14 * Math.min(1, state.quakeElapsed * 0.35) + Math.sin(now * 11) * 0.05 * shakeAmp;
-          tvScreenGroup.rotation.z = Math.sin(now * 16) * 0.045 * shakeAmp;
-          curtainL.rotation.z = Math.sin(now * 6) * 0.07 * shakeAmp;
-          curtainR.rotation.z = Math.cos(now * 5.5) * 0.07 * shakeAmp;
+          // Sadece aktif sismik eşik aşıldığında cam kırılır (deprem yokken asla kırılmaz)
+          const nearWindow = pos.x < -3.9 && pos.z > -1.6 && pos.z < 2.4;
+          if (!state.windowBroken && state.seismicIntensity >= GLASS_BREAK_SEISMIC_THRESHOLD && nearWindow) {
+            triggerWindowShatter(false);
+          } else if (!state.windowBroken && state.seismicIntensity >= 1.32 && state.quakeElapsed > 4.0) {
+            state.windowBroken = true;
+            crackMat.opacity = 0.94;
+            SoundFX.playGlassShatter();
+            spawnGlassShards();
+            if (state.isUnderTable) {
+              showBanner("💥 Yıkıcı sarsıntıda cam kırıldı! Masa altında olduğunuz için güvendesiniz.", "safe");
+              addLog("Yıkıcı sismik pikte pencere camı kırıldı (kullanıcı güvenli bölgede).", "ok");
+            } else {
+              showBanner("💥 Yıkıcı sismik eşik aşıldı, pencere camı kırıldı! Camdan uzak durun.", "warn");
+              addLog("Yıkıcı sismik pikte pencere camı kırıldı.", "err");
+            }
+          }
 
-          if (sc.flickerLights) {
-            const flick = Math.sin(now * 31) * Math.cos(now * 17) > 0.35 ? 0.12 : 0.45;
+          const amp = state.seismicIntensity;
+          buildingGroup.position.x = (Math.sin(now * 26) * 0.032 + Math.cos(now * 41) * 0.016) * amp;
+          buildingGroup.position.z = (Math.cos(now * 23) * 0.025 + Math.sin(now * 37) * 0.014) * amp;
+          chandelierPivot.rotation.z = Math.sin(now * 5.2) * 0.24 * amp;
+          chandelierPivot.rotation.x = Math.cos(now * 4.4) * 0.16 * amp;
+          paintingPivot.rotation.z = -0.15 * Math.min(1, state.quakeElapsed * 0.35) + Math.sin(now * 11) * 0.05 * amp;
+          tvScreenGroup.rotation.z = Math.sin(now * 16) * 0.045 * amp;
+          cabinetGroup.rotation.z = Math.sin(now * 14) * 0.018 * amp;
+          curtainL.rotation.z = Math.sin(now * 6) * 0.07 * amp;
+          curtainR.rotation.z = Math.cos(now * 5.5) * 0.07 * amp;
+
+          if (mode.flicker) {
+            const flick = Math.sin(now * 31) * Math.cos(now * 17) > 0.35 ? 0.1 : 0.45;
             roomFillLight.intensity = flick;
             hallwayLight.intensity = flick * 0.7;
           }
 
-          fallingBooks.forEach((b) => {
-            if (!b.fallen && state.quakeElapsed >= b.triggerAt) {
-              b.fallen = true;
-              b.vel.set((Math.random() - 0.5) * 0.8, 0.35, 1.35 + Math.random() * 0.8);
-              b.rotVel.set(2.5 + Math.random() * 3, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 3);
-            }
-          });
-
-          if (state.quakeElapsed >= state.quakeDuration) {
-            finishEarthquakePhase();
+          if (mode.intensity >= 0.8) {
+            fallingBooks.forEach((b) => {
+              if (!b.fallen && state.quakeElapsed >= b.triggerAt) {
+                b.fallen = true;
+                b.vel.set((Math.random() - 0.5) * 0.8, 0.35, 1.35 + Math.random() * 0.8);
+                b.rotVel.set(2.5 + Math.random() * 3, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 3);
+              }
+            });
           }
+
+          if (state.quakeElapsed >= state.quakeDuration) finishQuakeWave();
         } else if (state.phase === "aftershock_wait") {
-          state.aftershockTimer -= dt;
-          chandelierPivot.rotation.z *= 0.96;
-          if (state.aftershockTimer <= 0) {
-            state.aftershockTriggered = true;
+          state.seismicIntensity *= 0.9;
+          state.aftershockWaitTimer -= dt;
+          if (state.aftershockWaitTimer <= 0) {
+            state.aftershockDone = true;
             state.phase = "quaking";
             state.quakeElapsed = 0;
             state.quakeDuration = 5.5;
-            SoundFX.startRumble();
-            ui.quakeStatus.textContent = "ARTÇI SARSINTI! • 5.4 Mw";
+            SoundFX.startRumble(mode.intensity * 0.85);
+            ui.quakeStatus.textContent = `ARTÇI! • ${mode.aftershockMag} Mw`;
             ui.quakeStatus.style.color = "#dc2626";
-            showBanner("⚠ ARTÇI SARSINTI BAŞLADI! Pozisyonunuzu koruyun!", "danger");
-            addAILog("Artçı sarsıntı başladı (5.4 Mw)!", "err");
+            showBanner(`⚠ ARTÇI SARSINTI DALGASI (${mode.aftershockMag} Mw)! Pozisyonunuzu koruyun!`, "danger");
+            addLog(`Artçı sarsıntı dalgası başladı (${mode.aftershockMag} Mw).`, "err");
           }
         } else {
-          state.quakeStrength *= 0.9;
-          apartmentGroup.position.lerp(new THREE.Vector3(0, 0, 0), dt * 8);
+          state.seismicIntensity *= 0.88;
+          buildingGroup.position.lerp(new THREE.Vector3(0, 0, 0), dt * 8);
           chandelierPivot.rotation.z *= 0.95;
           chandelierPivot.rotation.x *= 0.95;
           tvScreenGroup.rotation.z *= 0.9;
+          cabinetGroup.rotation.z *= 0.9;
           roomFillLight.intensity = THREE.MathUtils.lerp(roomFillLight.intensity, 0.45, dt * 4);
           hallwayLight.intensity = THREE.MathUtils.lerp(hallwayLight.intensity, 0.45, dt * 4);
         }
 
         fallingBooks.forEach((b) => {
           if (!b.fallen) return;
-          if (b.mesh.position.y > 0.08 || b.vel.y > 0) {
+          if (b.mesh.position.y > FLOOR_Y + 0.08 || b.vel.y > 0) {
             b.vel.y -= 9.8 * dt;
             b.mesh.position.addScaledVector(b.vel, dt);
             b.mesh.rotation.x += b.rotVel.x * dt;
             b.mesh.rotation.y += b.rotVel.y * dt;
             b.mesh.rotation.z += b.rotVel.z * dt;
-            if (b.mesh.position.y <= 0.08) {
-              b.mesh.position.y = 0.08;
+            if (b.mesh.position.y <= FLOOR_Y + 0.08) {
+              b.mesh.position.y = FLOOR_Y + 0.08;
               b.vel.multiplyScalar(0.25);
               b.vel.y = 0;
               b.rotVel.multiplyScalar(0.15);
@@ -2522,29 +3194,24 @@
           }
         });
 
-        // 3) Asansör Kapısı & Arıza Efekti
         if (state.elevatorFault) {
           state.elevatorOpenProgress = Math.min(1, state.elevatorOpenProgress + dt * 1.4);
-          const jamJitter = Math.sin(now * 28) * 0.012;
-          elevDoorL.position.z = -0.39 - state.elevatorOpenProgress * 0.34 + jamJitter;
-          elevDoorR.position.z = 0.39 + state.elevatorOpenProgress * 0.34 - jamJitter;
+          const jam = Math.sin(now * 28) * 0.012;
+          elevDoorL.position.z = -0.39 - state.elevatorOpenProgress * 0.34 + jam;
+          elevDoorR.position.z = 0.39 + state.elevatorOpenProgress * 0.34 - jam;
           const flash = Math.sin(now * 10) > 0;
           elevBeaconMat.emissive.setHex(flash ? 0xef4444 : 0x330000);
           elevAlarmLight.intensity = flash ? 1.8 : 0.2;
         }
 
-        // 4) Güvenli Çıkış Kapısı Açılması
-        if (state.phase === "completed") {
-          state.exitDoorOpenProgress = Math.min(1, state.exitDoorOpenProgress + dt * 1.8);
-          exitDoorPivot.rotation.y = state.exitDoorOpenProgress * 1.15;
-        }
+        const pulse = 1 + Math.sin(now * 3.5) * 0.045;
+        safeZoneRing.scale.set(pulse, pulse, 1);
+        stairCheckpointRing.scale.set(pulse, pulse, 1);
+        assemblyRing.scale.set(pulse, pulse, 1);
+        safeZoneRing.material.opacity = state.isUnderTable ? 0.6 : (state.phase === "quaking" ? 0.45 : 0.22);
+        stairCheckpointRing.material.opacity = state.phase === "post_quake" && !state.stepsDone[3] ? 0.72 : 0.3;
+        assemblyRing.material.opacity = state.phase === "post_quake" ? 0.78 : 0.4;
 
-        // 5) Masa Altı Güvenli Bölge Halka Efekti
-        const ringPulse = 1 + Math.sin(now * 3.5) * 0.04;
-        safeZoneRing.scale.set(ringPulse, ringPulse, 1);
-        safeZoneRing.material.opacity = state.isUnderTable ? 0.58 : (state.phase === "quaking" ? 0.42 : 0.22);
-
-        // 6) Parçacıklar
         for (let i = activeParticles.length - 1; i >= 0; i--) {
           const p = activeParticles[i];
           p.life -= dt;
@@ -2552,11 +3219,11 @@
           p.mesh.position.addScaledVector(p.vel, dt);
           p.mesh.rotation.x += 5 * dt;
           p.mesh.rotation.y += 4 * dt;
-          if (p.mesh.position.y < 0.04) {
-            p.mesh.position.y = 0.04;
-            p.vel.y *= -0.25;
-            p.vel.x *= 0.6;
-            p.vel.z *= 0.6;
+          if (p.mesh.position.y < p.floorY) {
+            p.mesh.position.y = p.floorY;
+            p.vel.y *= -0.22;
+            p.vel.x *= 0.58;
+            p.vel.z *= 0.58;
           }
           if (p.life <= 0) {
             scene.remove(p.mesh);
@@ -2564,22 +3231,36 @@
           }
         }
 
-        // 7) Kamera Konumu + Ölçülü Deprem Sarsıntısı
+        // 4) Akıcı Kamera Geçişleri, Dinamik Gölge Takibi ve Basit LOD
+        const camLerp = Math.min(1, dt * 4.5);
+        camOrbit.target.lerp(camOrbit.desiredTarget, camLerp);
+        camOrbit.theta += (camOrbit.desiredTheta - camOrbit.theta) * camLerp;
+        camOrbit.phi += (camOrbit.desiredPhi - camOrbit.phi) * camLerp;
+        camOrbit.radius += (camOrbit.desiredRadius - camOrbit.radius) * camLerp;
+
         const cx = camOrbit.target.x + camOrbit.radius * Math.sin(camOrbit.theta) * Math.cos(camOrbit.phi);
         const cy = camOrbit.target.y + camOrbit.radius * Math.sin(camOrbit.phi);
         const cz = camOrbit.target.z + camOrbit.radius * Math.cos(camOrbit.theta) * Math.cos(camOrbit.phi);
 
-        const camShakeX = (Math.sin(now * 29) * 0.06 + Math.cos(now * 47) * 0.03) * state.quakeStrength;
-        const camShakeY = (Math.cos(now * 34) * 0.045) * state.quakeStrength;
+        const shakeX = (Math.sin(now * 29) * 0.055 + Math.cos(now * 47) * 0.025) * state.seismicIntensity;
+        const shakeY = Math.cos(now * 34) * 0.04 * state.seismicIntensity;
+        camera.position.set(cx + shakeX, cy + shakeY, cz);
+        camera.lookAt(camOrbit.target.x + shakeX * 0.4, camOrbit.target.y, camOrbit.target.z);
 
-        camera.position.set(cx + camShakeX, cy + camShakeY, cz);
-        camera.lookAt(camOrbit.target.x + camShakeX * 0.4, camOrbit.target.y, camOrbit.target.z);
+        sunLight.target.position.set(camOrbit.target.x, 0, camOrbit.target.z);
+        sunLight.position.set(camOrbit.target.x - 10, 19, camOrbit.target.z + 11);
+
+        for (let i = 0; i < lodGroups.length; i++) {
+          const item = lodGroups[i];
+          item.group.visible = camera.position.distanceTo(item.pos) < item.maxDist;
+        }
 
         renderer.render(scene, camera);
       }
 
-      updateScenarioHeader();
-      adjustScore(0);
+      updateEvacChecklist();
+      updateMetricsUI();
+      addRisk(0);
       animate();
     }
   </script>
